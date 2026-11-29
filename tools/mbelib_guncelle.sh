@@ -54,11 +54,14 @@ indir)
   [ "$(sed -n 's/^project(mbelib-neo VERSION \([0-9.]*\) .*/\1/p' "$K/CMakeLists.txt")" = "$Y" ] ||
     dur "arsivin CMakeLists.txt surumu $Y degil"
   # PFFFT: mbelib-neo arsivin icinde sabitliyor; derle.sh baska yerden almiyor.
+  # 2.6.12'den beri catal "pffft-neo" (arsiv third_party/pffft-neo-<commit>.tar.gz, GPL-2.0+ katkilar,
+  # eski PFFFT/FFTPACK notlari LicenseRef-PFFFT'de); oncesi third_party/pffft-<commit>.tar.gz.
   PS="$(sed -n 's/^PFFFT_SHA=//p' "$K/tools/ci-dependency-pins.env")"
   PA="$(sed -n 's/^PFFFT_ARCHIVE_SHA256=//p' "$K/tools/ci-dependency-pins.env")"
-  [ -f "$K/third_party/pffft-$PS.tar.gz" ] || dur "PFFFT arsivi yok: third_party/pffft-$PS.tar.gz"
-  [ "$(sha256sum "$K/third_party/pffft-$PS.tar.gz" | cut -d' ' -f1)" = "$PA" ] || dur "PFFFT arsiv ozeti sabitle uyusmuyor"
-  echo "PFFFT $PS dogrulandi"
+  PF="$K/third_party/pffft-neo-$PS.tar.gz"; [ -f "$PF" ] || PF="$K/third_party/pffft-$PS.tar.gz"
+  [ -f "$PF" ] || dur "PFFFT arsivi yok: third_party/pffft-neo-$PS.tar.gz (ya da pffft-$PS.tar.gz)"
+  [ "$(sha256sum "$PF" | cut -d' ' -f1)" = "$PA" ] || dur "PFFFT arsiv ozeti sabitle uyusmuyor"
+  echo "PFFFT $(basename "$PF") dogrulandi"
   E="$KOK/third_party/mbelib-neo"
   {
     for a in CMakeLists.txt cmake legal LICENSES include; do diff -ruN "$E/$a" "$K/$a" || true; done

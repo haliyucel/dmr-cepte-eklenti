@@ -4,7 +4,8 @@
 # Cikti: vocoder_plugin.android.{arm64,arm,x86_64} ve SHA256SUMS (bu klasorde).
 # mbelib-neo kaynagi third_party/mbelib-neo altinda (resmi yayin arsivinden birebir);
 # PFFFT, mbelib-neo'nun kendi icinde sabitledigi arsivden (third_party/mbelib-neo/
-# third_party/pffft-<commit>.tar.gz) mbelib-neo'nun SHA-256 denetimiyle acilir. Ag gerekmez.
+# third_party/pffft-neo-<commit>.tar.gz; 2.6.11 ve oncesi pffft-<commit>.tar.gz) mbelib-neo'nun
+# SHA-256 denetimiyle acilir. Ag gerekmez.
 #
 # DURDURAN DENETIMLER (sessizce yanlis ikili uretilmesin):
 #  - CMake "Manually-specified variables were not used" derse (secenek adi degismis);
