@@ -4,8 +4,8 @@
 DMR Cepte uygulamasının, cihazda ayrıca indirdiği ses çözücü (vokoder) eklentisi. Uygulamanın APK'sının
 içinde gelmez; kullanıcı onay verince bu depodan indirilir.
 
-**İçinde:** [mbelib-neo](https://github.com/arancormonk/mbelib-neo) 2.6.12 (resmî yayının kaynak arşivi
-`mbelib-neo-2.6.12-source.tar.gz`, SHA-256 `d2b1c7966bd3f250c684b2fa5c9ff0637787034b40f2d74d363b20b043b38211`) ve onu
+**İçinde:** [mbelib-neo](https://github.com/arancormonk/mbelib-neo) 2.6.15 (resmî yayının kaynak arşivi
+`mbelib-neo-2.6.15-source.tar.gz`, SHA-256 `49cb50ce9356d6e81be15c694b167c4db2570cd623faf0cd8a51f2d478a66da6`) ve onu
 DroidStar eklenti arayüzüne bağlayan `src/vocoder_plugin.c`.
 
 | Fonksiyon | Kullanım |
@@ -47,7 +47,7 @@ temizliği almadığını belirtir (`third_party/mbelib-neo/legal/patents.md`). 
 
 
 The vocoder plugin that the DMR Cepte app downloads separately on the device (not bundled in the APK).
-It wraps mbelib-neo 2.6.12 (official release source archive, SHA-256 above) behind the DroidStar plugin interface (see the table above)
+It wraps mbelib-neo 2.6.15 (official release source archive, SHA-256 above) behind the DroidStar plugin interface (see the table above)
 and adds IMBE 4400 for P25. Licensed GPL-2.0-or-later; full corresponding source of mbelib-neo and PFFFT
 is in `third_party/` (PFFFT as the archive pinned inside mbelib-neo). `derle.sh` reproduces `SHA256SUMS`
 with NDK 28.2.13676358 and CMake 3.22.1. Source and build scripts of the app's helper programs (`libmd380yardimci.so`,
