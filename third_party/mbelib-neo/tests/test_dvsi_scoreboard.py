@@ -209,7 +209,7 @@ def check_configuration(board):
         seen |= set(names)
     gates = json.loads((Path(board.__file__).with_name("dvsi_gates.json")).read_text())
     rules = {"max", "min", "decrease", "increase", "no_increase", "no_decrease", "abs_delta_max",
-             "all_no_increase", "all_no_decrease", "changed_names"}
+             "all_no_increase", "all_no_decrease", "changed_names", "vector_max"}
     prefixes = ("ours.", "dvsi.", "vs_dvsi.", "pitch.", "encoder.", "tone.", "speech.", "channel.")
     for name, gate_set in gates.items():
         assert gate_set["partition"] in board.PARTITIONS, name
@@ -217,7 +217,13 @@ def check_configuration(board):
             assert check["rule"] in rules, (name, check)
             if "require_vectors" in check:
                 assert isinstance(check["require_vectors"], list) and check["require_vectors"], (name, check)
-                assert check["rule"] not in ("max", "min", "changed_names"), (name, check)
+                assert check["rule"] not in ("max", "min", "changed_names", "vector_max"), (name, check)
+            if check["rule"] == "vector_max":
+                # Only the channel groups keep per-vector rows; the vector is one of the set's partition.
+                assert check["metric"].startswith("channel."), (name, check)
+                assert check["vector"] in board.PARTITIONS[gate_set["partition"]], (name, check)
+            else:
+                assert "vector" not in check, (name, check)
             if check["rule"] == "changed_names":
                 # Only the tone and channel change counters keep the changed vectors' names.
                 assert check["metric"] in ("tone.pcm_changed_vectors", "channel.pcm_changed_vectors",
@@ -556,6 +562,46 @@ def check_review_regressions(board):
     unhashed = json.loads(json.dumps(before))
     unhashed["ours"]["pcm_fnv1a"] = None
     assert board.pcm_changes({"vectors": [unhashed]}, {"vectors": [unhashed]}) == {"dstar": 1}
+    # Hash coverage of the speech decodes: every speech vector of either run hashed on both sides. A gate
+    # that expects a number of changed decodes holds this to 0, since the change counter takes a missing
+    # hash for a change: the review's case, 22 decodes changed and one unchanged vector's hash removed
+    # from the baseline, counts 23 and would pass a declared 23.
+    full = {"vectors": [before, other]}
+    assert board.pcm_unhashed(full, full) == {"dstar": 0}
+    assert board.pcm_unhashed({"vectors": [unhashed, other]}, full) == {"dstar": 1}
+    assert board.pcm_unhashed(full, {"vectors": [unhashed, other]}) == {"dstar": 1}
+    assert board.pcm_unhashed({"vectors": [before]}, full) == {"dstar": 1}
+    assert board.pcm_unhashed(full, {"vectors": [before]}) == {"dstar": 1}
+    for bad in ("", "0x0000001", "0x0000000g", "000000001", 1):
+        blank = json.loads(json.dumps(before))
+        blank["ours"]["pcm_fnv1a"] = bad
+        assert board.pcm_unhashed({"vectors": [blank, other]}, {"vectors": [blank, other]}) == {"dstar": 1}, bad
+    # One form of a hash only, the one the tools write: the same value in the other case is no hash, so
+    # that it cannot count as a changed decode with every hash present (the review's case: 0x45D1079C in
+    # one run and 0x45d1079c in the other).
+    upper, lower = json.loads(json.dumps(before)), json.loads(json.dumps(before))
+    upper["ours"]["pcm_fnv1a"], lower["ours"]["pcm_fnv1a"] = "0x45D1079C", "0x45d1079c"
+    assert board.valid_pcm_hash("0x45D1079C") and not board.valid_pcm_hash("0x45d1079c")
+    assert board.pcm_unhashed({"vectors": [upper, other]}, {"vectors": [upper, other]}) == {"dstar": 0}
+    assert board.pcm_unhashed({"vectors": [lower, other]}, {"vectors": [upper, other]}) == {"dstar": 1}
+    assert board.valid_digest("ab" * 32) and not board.valid_digest("AB" * 32)
+    tone_only = {"vectors": [{"mode": "dstar", "name": "dtmf", "partition": "tones", "tone": {}}]}
+    assert board.pcm_unhashed(tone_only, tone_only) == {}
+    coverage = {"partition": "development", "checks": [
+        {"mode": "dstar", "metric": "speech.pcm_changed_vectors", "rule": "min", "value": 1},
+        {"mode": "dstar", "metric": "speech.pcm_changed_vectors", "rule": "max", "value": 1},
+        {"mode": "dstar", "metric": "speech.pcm_unhashed_vectors", "rule": "max", "value": 0}]}
+    summary = {"dstar/development": {"vectors": [], "mean": {}}}
+    board.add_pcm_changes(summary, {"vectors": [unhashed, other]}, full)
+    assert summary["dstar/development"]["mean"]["speech.pcm_changed_vectors"] == 1, summary
+    assert summary["dstar/development"]["mean"]["speech.pcm_unhashed_vectors"] == 1, summary
+    passed, lines = board.check_gates(coverage, summary, {})
+    assert not passed and sum(line.startswith("FAIL") for line in lines) == 1, lines
+    changed_decode = json.loads(json.dumps(before))
+    changed_decode["ours"]["pcm_fnv1a"] = "0x00000003"
+    summary = {"dstar/development": {"vectors": [], "mean": {}}}
+    board.add_pcm_changes(summary, {"vectors": [changed_decode, other]}, full)
+    assert board.check_gates(coverage, summary, {})[0], summary
 
     # The low-band error against DVSI is the size of the 0-250 Hz band difference.
     low = vector("dam", "development", 7.0, 0.88)
@@ -736,6 +782,49 @@ def check_every_vector_rules(board):
     assert not board.check_gates(falling, {}, comparison)[0]
     falling["checks"][0]["value"] = 0.02
     assert board.check_gates(falling, {}, comparison)[0]
+
+
+def check_bound_tolerance(board):
+    # Every rule meets its declared bound within quality_support.BOUND_TOLERANCE: a value a last place past its
+    # bound, as a difference of shares formed from counts gives, passes; a value a millionth past it fails.
+    over = 28 / 3000 * 100 - 4 / 3000 * 100  # 0.8000000000000002
+    under = 0.1 + 0.7  # 0.7999999999999999
+    coverage = 0.7 - 0.6  # 0.09999999999999998
+    assert over > 0.8 and under < 0.8 and coverage < 0.1
+
+    def entry(delta=0.0, low=None, high=None, worst=None, share=None):
+        item = {"mean": delta, "ci95": [delta - 0.1, delta + 0.1], "worst": ("v0", delta if worst is None else worst),
+                "min": delta if low is None else low, "max": delta if high is None else high, "n": 4, "vectors": 4,
+                "paired": ["v0", "v1", "v2", "v3"], "unpaired": []}
+        if share is not None:
+            item["coverage"] = share
+        return item
+
+    def judged(check, means=None, paired=None):
+        gates = {"partition": "validation", "checks": [dict(check, mode="dstar", metric="ours.lsd_db")]}
+        summary = {"dstar/validation": {"mean": {"ours.lsd_db": means}}} if means is not None else {}
+        comparison = {"dstar/validation": {"ours.lsd_db": paired}} if paired is not None else {}
+        return board.check_gates(gates, summary, comparison)[0]
+
+    cases = (
+        ({"rule": "max", "value": 0.8}, dict(means=over), dict(means=0.8 + 1e-6)),
+        ({"rule": "min", "value": 0.8}, dict(means=under), dict(means=0.8 - 1e-6)),
+        ({"rule": "all_no_increase", "value": 0.8}, dict(paired=entry(high=over)), dict(paired=entry(high=0.8 + 1e-6))),
+        ({"rule": "all_no_decrease", "value": 0.8}, dict(paired=entry(low=-over)), dict(paired=entry(low=-0.8 - 1e-6))),
+        ({"rule": "decrease", "value": 0.8}, dict(paired=entry(-under)), dict(paired=entry(-0.8 + 1e-6))),
+        ({"rule": "increase", "value": 0.8}, dict(paired=entry(under)), dict(paired=entry(0.8 - 1e-6))),
+        ({"rule": "no_increase", "value": 0.8}, dict(paired=entry(over)), dict(paired=entry(0.8 + 1e-6))),
+        ({"rule": "no_decrease", "value": 0.8}, dict(paired=entry(-over)), dict(paired=entry(-0.8 - 1e-6))),
+        ({"rule": "abs_delta_max", "value": 0.8}, dict(paired=entry(-over, worst=0.0)),
+         dict(paired=entry(-0.8 - 1e-6, worst=0.0))),
+        ({"rule": "abs_delta_max", "value": 0.8, "worst": 0.8}, dict(paired=entry(0.0, worst=over)),
+         dict(paired=entry(0.0, worst=0.8 + 1e-6))),
+        ({"rule": "no_increase", "min_coverage": 0.1}, dict(paired=entry(share=coverage)),
+         dict(paired=entry(share=0.1 - 1e-6))),
+    )
+    for check, near, beyond in cases:
+        passes, fails = judged(check, **near), judged(check, **beyond)
+        assert passes and not fails, (check, passes, fails)
 
 
 def check_metric_on_every_vector(board):
@@ -1295,6 +1384,33 @@ def check_clean_distance(board):
     assert not passes(guarded, gap, new) and not passes(guarded, new, gap)
     assert passes(level, gap, new) and not passes(covered, gap, new)  # a group mean hides the candidate's gap
 
+    # vector_max bounds one named vector's value in the candidate run, which a group's mean cannot: the four
+    # vectors' mean stays under the bound while the named one rises over it. A vector without a value (unmeasured,
+    # or not scored) fails the rule.
+    bound = {"partition": "channel", "checks": [{"mode": "p25", "metric": "channel.hd.own_clean_lsd_db",
+                                                 "rule": "vector_max", "vector": names[3], "value": 2.0}]}
+    low = dict(one, own_clean_lsd_db=1.5)
+    high = dict(one, own_clean_lsd_db=2.5)
+    under = [result(name, low) for name in names]
+    over = [result(name, dict(low, own_clean_lsd_db=0.5)) for name in names[:3]] + [result(names[3], high)]
+    assert board.check_gates(bound, board.aggregate(under), {})[0]
+    assert board.aggregate(over)["p25/channel"]["mean"]["channel.hd.own_clean_lsd_db"] < 2.0
+    passed, lines = board.check_gates(bound, board.aggregate(over), {})
+    assert not passed and lines[-1].startswith("FAIL p25/channel channel.hd.own_clean_lsd_db vector_max"), lines
+    assert f"{names[3]}=2.5 bound=2.0" in lines[-1], lines
+    at = [result(name, low) for name in names[:3]] + [result(names[3], dict(low, own_clean_lsd_db=2.0))]
+    assert board.check_gates(bound, board.aggregate(at), {})[0]
+    # A value at the bound but for its last place passes (quality_support.BOUND_TOLERANCE); one a millionth of a
+    # dB over fails.
+    for value, expected in (((0.1 + 0.2) * 10 - 1.0, True), (2.0 + 1e-6, False)):
+        near = [result(name, low) for name in names[:3]] + [result(names[3], dict(low, own_clean_lsd_db=value))]
+        verdict = board.check_gates(bound, board.aggregate(near), {})[0]
+        assert verdict == expected, (value, verdict)
+    passed, lines = board.check_gates(bound, board.aggregate(gap), {})
+    assert not passed and f"{names[3]}=None" in lines[-1], lines
+    assert not board.check_gates(bound, board.aggregate(under[:3]), {})[0]
+    assert not board.check_gates(bound, {}, {})[0]
+
 
 def check_unscored_vectors(board):
     # A gate judges its whole partition: every vector of it must be scored, for every mode it gates, in
@@ -1326,6 +1442,15 @@ def check_unscored_vectors(board):
         assert "other" in str(error), error
     else:
         raise AssertionError("an undeclared gate set must be refused")
+    # A vector held twice by a run (a partition named twice on the command line) would be counted twice
+    # by the counters: no gate set passes on such a run, whichever run holds it.
+    assert board.repeated_vectors(every, every) == []
+    twice = {"vectors": every["vectors"] + [{"mode": "dstar", "name": "dam_e1_hd"}], "lags_from": "baseline.json"}
+    assert board.repeated_vectors(twice, every) == [("dstar", "dam_e1_hd")]
+    assert board.repeated_vectors(every, twice) == [("dstar", "dam_e1_hd")]
+    for runs in ((twice, every), (fixed, twice)):
+        passed, lines = board.evaluate_gate_sets(["rate"], {"rate": rate}, summary, {}, runs)
+        assert not passed and any("more than once" in line for line in lines), lines
 
 
 def main():
@@ -1334,6 +1459,7 @@ def main():
     check_recordings(board)
     check_group_bootstrap(board)
     check_every_vector_rules(board)
+    check_bound_tolerance(board)
     check_metric_on_every_vector(board)
     check_tone_fade_gate_holds_dstar(board)
     check_frozen_lag_pairing(board)
