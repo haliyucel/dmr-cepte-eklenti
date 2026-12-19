@@ -34,6 +34,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+# The scoreboard's own modules (quality_support, reference_provenance) sit beside it.
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+from quality_support import within_bound
+
 MODES = {"dstar": "ambe2400", "p25": "imbe7200", "r33": "ambe2450"}
 # Partitions by source recording (RECORDINGS): vectors made from one recording sit in one
 # partition. Development and validation were both examined while earlier changes were
@@ -926,8 +932,10 @@ def finite_pair(value, previous):
 
 
 def valid_digest(value):
-    """Whether `value` is a SHA-256 digest as the scoreboard records one: 64 hexadecimal characters."""
-    return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdefABCDEF" for c in value)
+    """Whether `value` is a SHA-256 digest as the scoreboard records one: 64 hexadecimal characters, in the
+    lower case hashlib writes. One form only, so that two digests are compared as strings: a digest in another
+    case is no hash here, not a second spelling that would count as a change."""
+    return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
 
 
 def channel_decisions(result):
@@ -1162,6 +1170,32 @@ def pcm_changes(candidate, baseline):
     return counts
 
 
+def valid_pcm_hash(value):
+    """Whether `value` is the evaluator's hash of a decode's 16-bit samples as it writes one: "0x" and eight
+    hexadecimal digits in upper case. One form only, as for valid_digest()."""
+    return (isinstance(value, str) and len(value) == 10 and value.startswith("0x")
+            and all(c in "0123456789ABCDEF" for c in value[2:]))
+
+
+def pcm_unhashed(candidate, baseline):
+    """Per mode, the speech vectors of either run whose PCM hash is missing on either side: a vector one run did
+    not decode, or recorded without a hash in the evaluator's form.
+
+    pcm_changes() counts a baseline vector with no hash at all on either side as changed, which keeps an
+    identity gate (a count of 0) from passing on such a run, and lets a gate that expects a number of changed
+    decodes be met by it; it does not see a vector only the candidate scored, or two equal strings that are no
+    hashes. So a gate that expects a number of changed decodes holds this count to 0 as well.
+    """
+    def hashes(report):
+        return {(r["mode"], r["name"]): r["ours"].get("pcm_fnv1a") for r in report["vectors"] if "ours" in r}
+    before, after = hashes(baseline), hashes(candidate)
+    counts = {}
+    for mode, name in set(before) | set(after):
+        missing = not valid_pcm_hash(before.get((mode, name))) or not valid_pcm_hash(after.get((mode, name)))
+        counts[mode] = counts.get(mode, 0) + missing
+    return counts
+
+
 def encoder_row_changes(candidate, baseline):
     """Per mode, the baseline's encoded vectors whose encoder bits differ in the candidate.
 
@@ -1209,11 +1243,14 @@ def add_encoder_row_changes(summary, candidate, baseline):
 
 
 def add_pcm_changes(summary, candidate, baseline):
-    """Expose pcm_changes() as speech.pcm_changed_vectors in every group of each mode."""
-    for mode, count in pcm_changes(candidate, baseline).items():
-        groups = [key for key in summary if key.startswith(f"{mode}/")] or [f"{mode}/tones"]
-        for group in set(groups) | {f"{mode}/tones"}:
-            summary.setdefault(group, {"vectors": [], "mean": {}})["mean"]["speech.pcm_changed_vectors"] = count
+    """Expose pcm_changes() as speech.pcm_changed_vectors, and pcm_unhashed() as speech.pcm_unhashed_vectors, in
+    every group of each mode."""
+    for metric, counts in (("speech.pcm_changed_vectors", pcm_changes(candidate, baseline)),
+                           ("speech.pcm_unhashed_vectors", pcm_unhashed(candidate, baseline))):
+        for mode, count in counts.items():
+            groups = [key for key in summary if key.startswith(f"{mode}/")] or [f"{mode}/tones"]
+            for group in set(groups) | {f"{mode}/tones"}:
+                summary.setdefault(group, {"vectors": [], "mean": {}})["mean"][metric] = count
 
 
 def decode_hash_comparison(candidate, baseline, partition):
@@ -1388,6 +1425,21 @@ def compare(candidate, baseline):
     return summary
 
 
+def repeated_vectors(*runs):
+    """(mode, name) held more than once by one of `runs`, sorted. The counters and the paired comparisons go
+    through a run's records one by one, so a vector scored twice (a partition named twice on the command line)
+    would be counted twice: no gate is evaluated on such a run."""
+    repeated = set()
+    for run in runs:
+        seen = set()
+        for result in run["vectors"]:
+            key = (result["mode"], result["name"])
+            if key in seen:
+                repeated.add(key)
+            seen.add(key)
+    return sorted(repeated)
+
+
 def unscored_vectors(gates, *runs):
     """(mode, name) of the gate set's partition, for every mode it gates, that one of `runs` did not score:
     a gate measured on part of its partition says nothing about the rest."""
@@ -1406,6 +1458,7 @@ def evaluate_gate_sets(names, declared, candidate_summary, comparison, runs):
     `runs` (the candidate and the baseline), and the candidate scored at fixed lags, so that compare()
     paired only vectors measured at the baseline's lags. Returns (passed, lines)."""
     passed, lines = True, []
+    repeated = repeated_vectors(*runs)
     for name in names:
         if name not in declared:
             raise ValueError(f"unknown gate set {name!r}")
@@ -1414,6 +1467,9 @@ def evaluate_gate_sets(names, declared, candidate_summary, comparison, runs):
         if missing:
             ok = False
             set_lines.append(f"FAIL {declared[name]['partition']}: not scored in both runs: {missing}")
+        if repeated:
+            ok = False
+            set_lines.append(f"FAIL {declared[name]['partition']}: scored more than once in a run: {repeated}")
         if not runs[0].get("lags_from"):
             ok = False
             set_lines.append(f"FAIL {declared[name]['partition']}: not scored at fixed lags (--lags-from)")
@@ -1448,6 +1504,12 @@ def check_gates(gates, candidate_summary, comparison):
                 unhashed = entry.get("unhashed", {}).get(metric)
                 ok = changed is not None and unhashed == [] and sorted(changed) == sorted(check["value"])
                 detail = f"changed={changed} unhashed={unhashed} declared={sorted(check['value'])}"
+            elif check["rule"] == "vector_max":
+                # One named vector's value in this run, from the group's per-vector rows (channel groups keep
+                # them), where a group's mean would let the other vectors carry it: no value is no pass.
+                value = candidate_summary.get(group, {}).get("rows", {}).get(check["vector"], {}).get(metric)
+                ok = value is not None and within_bound(value, check["value"])
+                detail = f"{check['vector']}={value} bound={check['value']}"
             else:
                 ok, detail = evaluate_check(check, metric, candidate_summary.get(group, {}).get("mean", {}),
                                             comparison.get(group, {}))
@@ -1457,13 +1519,16 @@ def check_gates(gates, candidate_summary, comparison):
 
 
 def evaluate_check(check, metric, means, deltas):
+    """One rule on a group's means or paired deltas. Every value meets its declared bound within
+    quality_support.BOUND_TOLERANCE (within_bound()); the interval's sign tests of decrease and increase are
+    strict, as a significant change is."""
     rule = check["rule"]
     if rule == "max":
         value = means.get(metric)
-        return value is not None and value <= check["value"], f"value={value}"
+        return value is not None and within_bound(value, check["value"]), f"value={value}"
     if rule == "min":
         value = means.get(metric)
-        return value is not None and value >= check["value"], f"value={value}"
+        return value is not None and within_bound(-value, -check["value"]), f"value={value}"
     entry = deltas.get(metric)
     if entry is None or entry["mean"] is None:
         return False, "no paired data"
@@ -1484,23 +1549,24 @@ def evaluate_check(check, metric, means, deltas):
     if "min_coverage" in check:
         # A delta on too few common frames (say, both runs mute most of a vector) does not count.
         share = entry.get("coverage")
-        if share is None or share < check["min_coverage"]:
+        if share is None or not within_bound(-share, -check["min_coverage"]):
             return False, f"{detail} coverage={share} below {check['min_coverage']}"
         detail += f" coverage={share:.3f}"
     if rule == "all_no_increase":
-        return entry["max"] <= check.get("value", 0.0), f"{detail} max={entry['max']:+.4g}"
+        return within_bound(entry["max"], check.get("value", 0.0)), f"{detail} max={entry['max']:+.4g}"
     if rule == "all_no_decrease":
-        return entry["min"] >= -check.get("value", 0.0), f"{detail} min={entry['min']:+.4g}"
+        return within_bound(-entry["min"], check.get("value", 0.0)), f"{detail} min={entry['min']:+.4g}"
     if rule == "decrease":
-        return interval is not None and interval[1] < 0 and delta <= -check.get("value", 0.0), detail
+        return interval is not None and interval[1] < 0 and within_bound(delta, -check.get("value", 0.0)), detail
     if rule == "increase":
-        return interval is not None and interval[0] > 0 and delta >= check.get("value", 0.0), detail
+        return interval is not None and interval[0] > 0 and within_bound(-delta, -check.get("value", 0.0)), detail
     if rule == "no_increase":
-        return delta <= check.get("value", 0.0), detail
+        return within_bound(delta, check.get("value", 0.0)), detail
     if rule == "no_decrease":
-        return delta >= -check.get("value", 0.0), detail
+        return within_bound(-delta, check.get("value", 0.0)), detail
     if rule == "abs_delta_max":
-        return abs(delta) <= check["value"] and abs(entry["worst"][1]) <= check.get("worst", math.inf), detail
+        return (within_bound(abs(delta), check["value"])
+                and within_bound(abs(entry["worst"][1]), check.get("worst", math.inf))), detail
     raise ValueError(f"unknown gate rule {rule!r}")
 
 
@@ -1613,6 +1679,9 @@ def main():
     encoder = not args.no_encoder
     decode_tools = args.decode_tools or args.tools
     results = []
+    for option, named in (("--modes", args.modes.split(",")), ("--partitions", args.partitions.split(","))):
+        if len(set(named)) != len(named):
+            sys.exit(f"{option} names one more than once: {','.join(named)}")
     for mode in args.modes.split(","):
         if mode not in MODES:
             sys.exit(f"unknown mode {mode!r}")

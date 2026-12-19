@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 cmake_minimum_required(VERSION 3.20)
 
-project(mbelib-neo VERSION 2.6.15 LANGUAGES C)
+project(mbelib-neo VERSION 2.6.16 LANGUAGES C)
 if(POLICY CMP0083)
     cmake_policy(SET CMP0083 NEW)
 endif()
@@ -1471,9 +1471,9 @@ if(MBELIB_BUILD_TESTS)
         )
     endif()
     # The AMBE+2 and IMBE encoder tests, the AMBE vector search test, the AMBE
-    # block-length test and the D-STAR gain table test drive private quantizer
-    # steps and tables and the Hamming encoder, which the shared library does
-    # not export.
+    # block-length test, the D-STAR gain table test, the IMBE gain step test
+    # and the prediction edge test drive private quantizer steps and tables and
+    # the Hamming encoder, which the shared library does not export.
     foreach(
         _enc_test
         test_ambe2450_encoder
@@ -1481,6 +1481,8 @@ if(MBELIB_BUILD_TESTS)
         test_ambe_vector_search
         test_ambe_block_lengths
         test_dstar_gain_table
+        test_imbe_gain_steps
+        test_prediction_edge
     )
         add_executable(${_enc_test} tests/${_enc_test}.c)
         target_link_libraries(${_enc_test} PRIVATE mbe-static)
@@ -1516,6 +1518,10 @@ if(MBELIB_BUILD_TESTS)
             test_dstar_gain_table
             PRIVATE MBELIB_TEST_LIBRARY_FAST_MATH=1
         )
+        target_compile_definitions(
+            test_prediction_edge
+            PRIVATE MBELIB_TEST_LIBRARY_FAST_MATH=1
+        )
     endif()
     if(
         CMAKE_C_COMPILER_ID MATCHES "Clang|GNU"
@@ -1523,6 +1529,12 @@ if(MBELIB_BUILD_TESTS)
     )
         target_compile_definitions(
             test_ambe_block_lengths
+            PRIVATE $<$<CONFIG:Debug>:MBELIB_TEST_FP_CONTRACT_OFF=1>
+        )
+        # test_prediction_edge holds the AMBE encoders' interpolated history
+        # to its own interpolation bit for bit under the same conditions.
+        target_compile_definitions(
+            test_prediction_edge
             PRIVATE $<$<CONFIG:Debug>:MBELIB_TEST_FP_CONTRACT_OFF=1>
         )
     endif()
@@ -1657,6 +1669,39 @@ if(MBELIB_BUILD_TESTS)
         target_link_options(test_params BEFORE PRIVATE ${_SAN_LDFLAGS})
     endif()
     add_test(NAME test_params COMMAND test_params)
+
+    add_executable(test_ambe_soft_decisions tests/test_ambe_soft_decisions.c)
+    # The extended Golay search is private; link the static library for it.
+    target_link_libraries(test_ambe_soft_decisions PRIVATE mbe-static)
+    if(NOTONES)
+        target_compile_definitions(
+            test_ambe_soft_decisions
+            PRIVATE MBELIB_TEST_NOTONES=1
+        )
+    endif()
+    # The exhaustive decoder scan runs in optimized builds; MSVC defines no
+    # __OPTIMIZE__, so the release-like configurations say it here.
+    target_compile_definitions(
+        test_ambe_soft_decisions
+        PRIVATE "$<${_mbelib_release_like_config}:MBE_TEST_OPTIMIZED_BUILD=1>"
+    )
+    target_include_directories(
+        test_ambe_soft_decisions
+        PRIVATE
+            "${PROJECT_SOURCE_DIR}/include"
+            "${PROJECT_SOURCE_DIR}/src/internal"
+    )
+    if(_SAN_CFLAGS)
+        target_compile_options(test_ambe_soft_decisions PRIVATE ${_SAN_CFLAGS})
+    endif()
+    if(_SAN_LDFLAGS)
+        target_link_options(
+            test_ambe_soft_decisions
+            BEFORE
+            PRIVATE ${_SAN_LDFLAGS}
+        )
+    endif()
+    add_test(NAME test_ambe_soft_decisions COMMAND test_ambe_soft_decisions)
 
     # Private-stage tests include direct equation oracles and fixed-point operators.
     foreach(
@@ -2143,6 +2188,12 @@ if(MBELIB_BUILD_TESTS)
                 ${PROJECT_SOURCE_DIR}/tests/test_release_assets.py
         )
         add_test(
+            NAME test_release_hardening
+            COMMAND
+                ${Python3_EXECUTABLE} -I
+                ${PROJECT_SOURCE_DIR}/tests/test_release_hardening.py
+        )
+        add_test(
             NAME test_pffft_metadata
             COMMAND
                 ${Python3_EXECUTABLE}
@@ -2395,11 +2446,14 @@ if(MBELIB_BUILD_TESTS)
         test_ambe_vector_search
         test_ambe_block_lengths
         test_dstar_gain_table
+        test_imbe_gain_steps
+        test_prediction_edge
         test_speech_analysis
         test_simd_numerics
         test_noise_determinism
         test_bit_buffer_overlap
         test_params
+        test_ambe_soft_decisions
         test_fixed_point
         test_tetra_decoder
         test_tetra_simd

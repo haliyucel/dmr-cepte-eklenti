@@ -1200,7 +1200,7 @@ jobs:
       - name: Upload Semgrep SARIF
         if: always() && hashFiles('.semgrep.sarif') != ''
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: .semgrep.sarif
       - name: Upload Semgrep output
@@ -1377,7 +1377,7 @@ jobs:
             echo "available=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if printf '%s' "$probe_out" | grep -qi 'down due to maintenance'; then
+          if grep -qi 'down due to maintenance' <<< "$probe_out"; then
             echo "available=false" >> "$GITHUB_OUTPUT"
             echo "::notice title=AUR update skipped::aur.archlinux.org is in maintenance mode; the AUR package was not updated for this run."
             exit 0
@@ -1578,7 +1578,7 @@ jobs:
             echo "available=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if printf '%s' "$probe_out" | grep -qi 'down due to maintenance'; then
+          if grep -qi 'down due to maintenance' <<< "$probe_out"; then
             echo "available=false" >> "$GITHUB_OUTPUT"
             echo "::warning title=AUR release update skipped::aur.archlinux.org is in maintenance mode; ${RELEASE_TAG} was NOT published to the AUR. Re-run this job or update the package manually once maintenance lifts."
             exit 0
@@ -2102,7 +2102,7 @@ jobs:
         with:
           subject-path: dist/SHA256SUMS.txt
       - name: Upload release assets
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60
         with:
           tag_name: ${{ needs.validate-release-tag.outputs.tag }}
           files: |

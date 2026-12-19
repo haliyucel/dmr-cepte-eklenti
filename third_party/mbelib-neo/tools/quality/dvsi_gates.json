@@ -15782,5 +15782,3832 @@
         "value": 0
       }
     ]
+  },
+  "ambe-damaged-frames-development": {
+    "description": "Damaged D-STAR and rate-33 frames (issue #253; docs/dvsi-parity.md, \"December 2026: damaged frames with soft decisions\"). The soft frame decoders of D-STAR and rate 33 choose C0's word with its overall parity cell, by an exact soft search over the extended Golay (24,12) code, and D-STAR's C1 with its parity cell (fr[2][10] under the sequence's 24th bit); a soft frame whose decoded words contradict too much of what was received (a judged cell changed and 2 A0 + A1 > 33 R^2 over the cells judged, or 2 k0 + k1 > 8 when fewer than 12 cells of a word carry a confidence) plays as a lost frame (MBE_PROCESS_FLAG_SOFT_REJECTED: a repeat, muted on the 4th in a row or, at rate 33, while the error rate is above 0.096, the first of a run included; D-STAR's mute on an error level above 510 is for hard decisions only); D-STAR predicts the frames after a lost frame (C0 uncorrectable with hard decisions, rejected with soft ones) from the last good frame (docs/dvsi-parity.md, \"D-STAR channel errors\"); and D-STAR's hard-decision mute level rises from 342 to 510, about 12% bit errors (docs/dvsi-parity.md, \"D-STAR muting under channel errors\"). Also in the change set and expected to move no scored decode: mbe_golay2312() counts its corrections when in and out are one buffer, D-STAR's public C0 and data ECC helpers count parity errors, and mbe_encodeDStarDVData() refuses frame cells that are not 0 or 1. A clean frame decodes exactly as before, so no speech, tone or encoder output of the three modes changes, and no P25 decode changes at all. On damaged frames several of these rules depart from DVSI's decoder on purpose: it mutes hard-decision D-STAR input from about 7% bit errors, repeats no D-STAR frame on soft input and predicts the frame after a lost one from the lost frame's decode. So on the channel partition the measures of agreement with DVSI's decode move away where these rules act, and the measure the change is for is the library's distance from its own decode of the clean bits (channel.<hd|sd>.own_clean_lsd_db, beside DVSI's distance from its own, dvsi_clean_lsd_db). The listening-quality limits of the change, on simulated radio links, are checked by tools/quality/link_gates.py, not by these sets. The changed channel vectors were predicted, and the bounds on the 10.6% soft vectors set, from a scratch build of the same rules (an environment switch, outside the repository), which stood 4.96 dB (D-STAR) and 4.66 dB (rate 33) from the library's own clean decode there. The other figures in these descriptions were measured before these sets were declared, on the scoreboard's runs of the finished library and the baseline aligning freely; the channel vectors are aligned by the comparison of the clean bits, which the change leaves as it was, so their joint lags are the free runs' own. The baseline is origin/main (2c67e24). How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), Debug builds of the baseline's tools and the candidate's, the candidate's decoder decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges. Development: no speech decode and no encoder row of the three modes changes, and every speech vector's encoding is hashed in both runs (the counters over the run).",
+    "partition": "development",
+    "checks": [
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      }
+    ]
+  },
+  "ambe-damaged-frames-validation": {
+    "description": "Damaged D-STAR and rate-33 frames (issue #253; docs/dvsi-parity.md, \"December 2026: damaged frames with soft decisions\"). The soft frame decoders of D-STAR and rate 33 choose C0's word with its overall parity cell, by an exact soft search over the extended Golay (24,12) code, and D-STAR's C1 with its parity cell (fr[2][10] under the sequence's 24th bit); a soft frame whose decoded words contradict too much of what was received (a judged cell changed and 2 A0 + A1 > 33 R^2 over the cells judged, or 2 k0 + k1 > 8 when fewer than 12 cells of a word carry a confidence) plays as a lost frame (MBE_PROCESS_FLAG_SOFT_REJECTED: a repeat, muted on the 4th in a row or, at rate 33, while the error rate is above 0.096, the first of a run included; D-STAR's mute on an error level above 510 is for hard decisions only); D-STAR predicts the frames after a lost frame (C0 uncorrectable with hard decisions, rejected with soft ones) from the last good frame (docs/dvsi-parity.md, \"D-STAR channel errors\"); and D-STAR's hard-decision mute level rises from 342 to 510, about 12% bit errors (docs/dvsi-parity.md, \"D-STAR muting under channel errors\"). Also in the change set and expected to move no scored decode: mbe_golay2312() counts its corrections when in and out are one buffer, D-STAR's public C0 and data ECC helpers count parity errors, and mbe_encodeDStarDVData() refuses frame cells that are not 0 or 1. A clean frame decodes exactly as before, so no speech, tone or encoder output of the three modes changes, and no P25 decode changes at all. On damaged frames several of these rules depart from DVSI's decoder on purpose: it mutes hard-decision D-STAR input from about 7% bit errors, repeats no D-STAR frame on soft input and predicts the frame after a lost one from the lost frame's decode. So on the channel partition the measures of agreement with DVSI's decode move away where these rules act, and the measure the change is for is the library's distance from its own decode of the clean bits (channel.<hd|sd>.own_clean_lsd_db, beside DVSI's distance from its own, dvsi_clean_lsd_db). The listening-quality limits of the change, on simulated radio links, are checked by tools/quality/link_gates.py, not by these sets. The changed channel vectors were predicted, and the bounds on the 10.6% soft vectors set, from a scratch build of the same rules (an environment switch, outside the repository), which stood 4.96 dB (D-STAR) and 4.66 dB (rate 33) from the library's own clean decode there. The other figures in these descriptions were measured before these sets were declared, on the scoreboard's runs of the finished library and the baseline aligning freely; the channel vectors are aligned by the comparison of the clean bits, which the change leaves as it was, so their joint lags are the free runs' own. The baseline is origin/main (2c67e24). How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), Debug builds of the baseline's tools and the candidate's, the candidate's decoder decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges. Validation: no speech decode and no encoder row of the three modes changes, and every speech vector's encoding is hashed in both runs.",
+    "partition": "validation",
+    "checks": [
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      }
+    ]
+  },
+  "ambe-damaged-frames-tones": {
+    "description": "Damaged D-STAR and rate-33 frames (issue #253; docs/dvsi-parity.md, \"December 2026: damaged frames with soft decisions\"). The soft frame decoders of D-STAR and rate 33 choose C0's word with its overall parity cell, by an exact soft search over the extended Golay (24,12) code, and D-STAR's C1 with its parity cell (fr[2][10] under the sequence's 24th bit); a soft frame whose decoded words contradict too much of what was received (a judged cell changed and 2 A0 + A1 > 33 R^2 over the cells judged, or 2 k0 + k1 > 8 when fewer than 12 cells of a word carry a confidence) plays as a lost frame (MBE_PROCESS_FLAG_SOFT_REJECTED: a repeat, muted on the 4th in a row or, at rate 33, while the error rate is above 0.096, the first of a run included; D-STAR's mute on an error level above 510 is for hard decisions only); D-STAR predicts the frames after a lost frame (C0 uncorrectable with hard decisions, rejected with soft ones) from the last good frame (docs/dvsi-parity.md, \"D-STAR channel errors\"); and D-STAR's hard-decision mute level rises from 342 to 510, about 12% bit errors (docs/dvsi-parity.md, \"D-STAR muting under channel errors\"). Also in the change set and expected to move no scored decode: mbe_golay2312() counts its corrections when in and out are one buffer, D-STAR's public C0 and data ECC helpers count parity errors, and mbe_encodeDStarDVData() refuses frame cells that are not 0 or 1. A clean frame decodes exactly as before, so no speech, tone or encoder output of the three modes changes, and no P25 decode changes at all. On damaged frames several of these rules depart from DVSI's decoder on purpose: it mutes hard-decision D-STAR input from about 7% bit errors, repeats no D-STAR frame on soft input and predicts the frame after a lost one from the lost frame's decode. So on the channel partition the measures of agreement with DVSI's decode move away where these rules act, and the measure the change is for is the library's distance from its own decode of the clean bits (channel.<hd|sd>.own_clean_lsd_db, beside DVSI's distance from its own, dvsi_clean_lsd_db). The listening-quality limits of the change, on simulated radio links, are checked by tools/quality/link_gates.py, not by these sets. The changed channel vectors were predicted, and the bounds on the 10.6% soft vectors set, from a scratch build of the same rules (an environment switch, outside the repository), which stood 4.96 dB (D-STAR) and 4.66 dB (rate 33) from the library's own clean decode there. The other figures in these descriptions were measured before these sets were declared, on the scoreboard's runs of the finished library and the baseline aligning freely; the channel vectors are aligned by the comparison of the clean bits, which the change leaves as it was, so their joint lags are the free runs' own. The baseline is origin/main (2c67e24). How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), Debug builds of the baseline's tools and the candidate's, the candidate's decoder decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges. Tones: no tone decode of the three modes changes, every one hashed in both runs (changed_names, which fails on a missing hash) (the speech counters do not count the tone vectors). The detector's measures of those decodes follow from their samples; the encoder tone figures do not, since each run encodes the tone vectors with its own encoder, which the decode hashes do not see and whose tone encodings record no row hash. So the share of DVSI's tone frames sent with the same tone index, the share of frames sent as a tone where DVSI sends voice, and the level error where both agree (rate 33 in AD steps, D-STAR in steps of its volume) each stay as they were: the extra tone frames on every vector, the other three on the vectors the baseline measures them on (D-STAR 35, rate 33 51). This change touches the encoder side (mbe_encodeDStarDVData() and the quality tools' D-STAR frame builder), and on the runs measured before these sets were declared every one of these figures kept its value.",
+    "partition": "tones",
+    "checks": [
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "tone.pcm_changed_vectors",
+        "rule": "changed_names",
+        "value": []
+      },
+      {
+        "mode": "dstar",
+        "metric": "tone.encoder_agreement",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alert",
+          "alltone",
+          "cp0",
+          "cp1",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtmfvbad",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9"
+        ]
+      },
+      {
+        "mode": "r33",
+        "metric": "tone.encoder_agreement",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alert",
+          "alltone",
+          "cp0",
+          "cp1",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtmfvbad",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9",
+          "knox_1",
+          "knox_10",
+          "knox_11",
+          "knox_12",
+          "knox_13",
+          "knox_14",
+          "knox_15",
+          "knox_16",
+          "knox_2",
+          "knox_3",
+          "knox_4",
+          "knox_5",
+          "knox_6",
+          "knox_7",
+          "knox_8",
+          "knox_9"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "r33"
+        ],
+        "metric": "tone.encoder_extra_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": "r33",
+        "metric": "tone.encoder_level_error_ad",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alert",
+          "alltone",
+          "cp0",
+          "cp1",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtmfvbad",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9",
+          "knox_1",
+          "knox_10",
+          "knox_11",
+          "knox_12",
+          "knox_13",
+          "knox_14",
+          "knox_15",
+          "knox_16",
+          "knox_2",
+          "knox_3",
+          "knox_4",
+          "knox_5",
+          "knox_6",
+          "knox_7",
+          "knox_8",
+          "knox_9"
+        ]
+      },
+      {
+        "mode": "dstar",
+        "metric": "tone.encoder_level_error_volume",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alert",
+          "alltone",
+          "cp0",
+          "cp1",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtmfvbad",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9"
+        ]
+      }
+    ]
+  },
+  "ambe-damaged-frames-channel": {
+    "description": "Damaged D-STAR and rate-33 frames (issue #253; docs/dvsi-parity.md, \"December 2026: damaged frames with soft decisions\"). The soft frame decoders of D-STAR and rate 33 choose C0's word with its overall parity cell, by an exact soft search over the extended Golay (24,12) code, and D-STAR's C1 with its parity cell (fr[2][10] under the sequence's 24th bit); a soft frame whose decoded words contradict too much of what was received (a judged cell changed and 2 A0 + A1 > 33 R^2 over the cells judged, or 2 k0 + k1 > 8 when fewer than 12 cells of a word carry a confidence) plays as a lost frame (MBE_PROCESS_FLAG_SOFT_REJECTED: a repeat, muted on the 4th in a row or, at rate 33, while the error rate is above 0.096, the first of a run included; D-STAR's mute on an error level above 510 is for hard decisions only); D-STAR predicts the frames after a lost frame (C0 uncorrectable with hard decisions, rejected with soft ones) from the last good frame (docs/dvsi-parity.md, \"D-STAR channel errors\"); and D-STAR's hard-decision mute level rises from 342 to 510, about 12% bit errors (docs/dvsi-parity.md, \"D-STAR muting under channel errors\"). Also in the change set and expected to move no scored decode: mbe_golay2312() counts its corrections when in and out are one buffer, D-STAR's public C0 and data ECC helpers count parity errors, and mbe_encodeDStarDVData() refuses frame cells that are not 0 or 1. A clean frame decodes exactly as before, so no speech, tone or encoder output of the three modes changes, and no P25 decode changes at all. On damaged frames several of these rules depart from DVSI's decoder on purpose: it mutes hard-decision D-STAR input from about 7% bit errors, repeats no D-STAR frame on soft input and predicts the frame after a lost one from the lost frame's decode. So on the channel partition the measures of agreement with DVSI's decode move away where these rules act, and the measure the change is for is the library's distance from its own decode of the clean bits (channel.<hd|sd>.own_clean_lsd_db, beside DVSI's distance from its own, dvsi_clean_lsd_db). The listening-quality limits of the change, on simulated radio links, are checked by tools/quality/link_gates.py, not by these sets. The changed channel vectors were predicted, and the bounds on the 10.6% soft vectors set, from a scratch build of the same rules (an environment switch, outside the repository), which stood 4.96 dB (D-STAR) and 4.66 dB (rate 33) from the library's own clean decode there. The other figures in these descriptions were measured before these sets were declared, on the scoreboard's runs of the finished library and the baseline aligning freely; the channel vectors are aligned by the comparison of the clean bits, which the change leaves as it was, so their joint lags are the free runs' own. The baseline is origin/main (2c67e24). How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), Debug builds of the baseline's tools and the candidate's, the candidate's decoder decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges. Channel errors (dam at about 1.1, 2.2, 4.9 and 10.6% bit errors, hard decisions and 4-bit soft ones). Decodes: D-STAR's change on exactly dam_e2_hd, dam_e5_hd, dam_e10_hd, dam_e2_sd, dam_e5_sd and dam_e10_sd, rate 33's on exactly dam_e5_sd and dam_e10_sd, P25's on none, every vector hashed in both runs. Mute decisions change on D-STAR's dam_e10_hd and dam_e10_sd alone. dam_e10_hd by the new level: the baseline mutes 1,139 of its 1,275 frames, from frame 136 (0-based) to the end; the candidate two, frames 335 and 336, by the repeat limit after five C0 words in a row that hard decisions cannot correct (332 to 336). dam_e10_sd because the baseline's soft decoder probed C0's hard decisions and took frames 332 to 336 as uncorrectable, the 4th and 5th muted by the repeat limit, where the candidate decodes 332, 335 and 336 with C0's parity cell and plays 333 and 334 as lost, a run of two that mutes nothing. Rate 33's and P25's mute decisions are the baseline's. The library against its own clean decode, the measure the change is for: channel.sd.own_clean_lsd_db rises on no soft vector of D-STAR or rate 33, nor channel.hd.own_clean_lsd_db on any hard vector of D-STAR (D-STAR dam_e5_sd 2.715 to 2.513 dB, dam_e10_sd 5.994 to 4.958, dam_e5_hd 3.057 to 3.035, dam_e10_hd 15.334 to 7.395; rate 33 dam_e5_sd 2.431 to 2.430, dam_e10_sd 5.399 to 4.657; the 1.1% and 2.2% vectors as before), each set measured on all four vectors in both runs and in full (clean_lsd_coverage 1); and on dam_e10_sd it stays under 5.1 dB for D-STAR and 4.8 dB for rate 33 (vector_max, the candidate's own value), where DVSI's decoder stands 11.43 and 5.50 dB from its own clean decode. Rate 33's hard-decision vectors are untouched: each channel.hd measure checked here keeps its value on all four, the mean error count per frame (errors_per_frame) among them, the one figure the series' counting fixes could move without moving a sample. The departures, bounded as measured. D-STAR's hard-decision mute agreement with DVSI's falls on dam_e10_hd from 1 to 0.1227 (DVSI mutes 88.1% of the loud frames there, the candidate 0.3%), the other three vectors staying at 1: no vector falls by more than 0.88 and the mean of the four (0.7807) stays at least 0.78. D-STAR's soft-decision mute agreement falls on dam_e10_sd from 0.4776 to 0.4743, by the two frames the baseline muted where DVSI mutes too: no vector falls by more than 0.004. D-STAR's hard-decision distance from DVSI's decode on the loud frames both runs measure (channel.hd.lsd_common_db) rises, since DVSI predicts the frame after one with an uncorrectable C0 word from that frame's decode and the library from the last good frame: dam_e5_hd 0.955 to 1.236 dB, dam_e10_hd 2.703 to 3.731 dB (there on the frames before the baseline's mute onset, the only loud frames both runs play), dam_e1_hd and dam_e2_hd as before; no vector rises by more than 1.05 dB and the mean (+0.327 dB) by no more than 0.34 dB. The change's own measure does not pay for that rise on these files. The check that the hard-decision distance from the library's own clean decode rises on no vector passes on dam_e10_hd by the mute level alone: the vector's fall from 15.334 to 7.395 dB comes from the loud frames from frame 136 on, where the baseline mutes (531 frames, 16.434 to 7.411 dB), while on the 72 loud frames its distance from DVSI's decode is measured on (all at or before frame 110) the distance from the library's own clean decode goes from 7.219 to 7.277 dB (+0.058; 34 frames up, 38 down). On dam_e5_hd the prediction change moves it from 3.057 to 3.035 dB (-0.022) for 0.281 dB more distance from DVSI's decode. So on DVSI's hard-decision files the prediction change is neutral by this measure; its measured gain is on fading links with soft decisions, which tools/quality/link_gates.py gates. With soft decisions the same distance falls (D-STAR dam_e5_sd 1.065 to 0.705 dB, dam_e10_sd 4.348 to 3.361; rate 33 dam_e5_sd 0.600 to 0.591, dam_e10_sd 3.028 to 2.394) and may rise on no vector, and rate 33's soft mute agreement keeps its value. Each paired check names the four vectors of its kind (require_vectors), and the distance checks need common frames on at least a tenth of the loud frames DVSI plays (min_coverage). Earlier sets' expectations this change departs from, by design: D-STAR's mute agreement with DVSI's no lower on any vector, hard or soft (dvsi-parity-channel, dstar-c0-uncorrectable-channel, dstar-error-level-mute-channel and the later sets that hold it), and dstar-error-level-mute-channel's mean of at least 0.9975 over the hard-decision vectors; every channel decode and mute decision of D-STAR and rate 33 the baseline's, or another list of changed vectors (the latest families' channel sets, dstar-tone-exit-channel among them); and D-STAR's channel.hd.lsd_common_db no higher (dvsi-parity-channel, dstar-c0-uncorrectable-channel, dstar-error-level-mute-channel and later sets). Those sets judge the changes they were declared for, not this one.",
+    "partition": "channel",
+    "checks": [
+      {
+        "mode": "dstar",
+        "metric": "channel.pcm_changed_vectors",
+        "rule": "changed_names",
+        "value": [
+          "dam_e10_hd",
+          "dam_e10_sd",
+          "dam_e2_hd",
+          "dam_e2_sd",
+          "dam_e5_hd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": "r33",
+        "metric": "channel.pcm_changed_vectors",
+        "rule": "changed_names",
+        "value": [
+          "dam_e10_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.pcm_changed_vectors",
+        "rule": "changed_names",
+        "value": []
+      },
+      {
+        "mode": "dstar",
+        "metric": "channel.mute_changed_vectors",
+        "rule": "changed_names",
+        "value": [
+          "dam_e10_hd",
+          "dam_e10_sd"
+        ]
+      },
+      {
+        "mode": [
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.mute_changed_vectors",
+        "rule": "changed_names",
+        "value": []
+      },
+      {
+        "mode": [
+          "dstar",
+          "r33"
+        ],
+        "metric": "channel.sd.own_clean_lsd_db",
+        "rule": "all_no_increase",
+        "value": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": "dstar",
+        "metric": "channel.hd.own_clean_lsd_db",
+        "rule": "all_no_increase",
+        "value": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "r33"
+        ],
+        "metric": "channel.sd.clean_lsd_coverage",
+        "rule": "min",
+        "value": 1.0
+      },
+      {
+        "mode": [
+          "dstar",
+          "r33"
+        ],
+        "metric": "channel.hd.clean_lsd_coverage",
+        "rule": "min",
+        "value": 1.0
+      },
+      {
+        "mode": "dstar",
+        "metric": "channel.sd.own_clean_lsd_db",
+        "rule": "vector_max",
+        "vector": "dam_e10_sd",
+        "value": 5.1
+      },
+      {
+        "mode": "r33",
+        "metric": "channel.sd.own_clean_lsd_db",
+        "rule": "vector_max",
+        "vector": "dam_e10_sd",
+        "value": 4.8
+      },
+      {
+        "mode": "r33",
+        "metric": "channel.hd.mute_agreement",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "r33",
+        "metric": "channel.hd.mute_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "r33",
+        "metric": "channel.hd.false_mute_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "r33",
+        "metric": "channel.hd.missed_mute_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "r33",
+        "metric": "channel.hd.repeat_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "r33",
+        "metric": "channel.hd.lsd_common_db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "r33",
+        "metric": "channel.hd.own_clean_lsd_db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "r33",
+        "metric": "channel.hd.own_over_3db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "r33",
+        "metric": "channel.hd.own_over_6db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "r33",
+        "metric": "channel.hd.errors_per_frame",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "dstar",
+        "metric": "channel.hd.mute_agreement",
+        "rule": "all_no_decrease",
+        "value": 0.88,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "dstar",
+        "metric": "channel.hd.mute_agreement",
+        "rule": "min",
+        "value": 0.78
+      },
+      {
+        "mode": "dstar",
+        "metric": "channel.sd.mute_agreement",
+        "rule": "all_no_decrease",
+        "value": 0.004,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": "r33",
+        "metric": "channel.sd.mute_agreement",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": "dstar",
+        "metric": "channel.hd.lsd_common_db",
+        "rule": "all_no_increase",
+        "value": 1.05,
+        "min_coverage": 0.1,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "dstar",
+        "metric": "channel.hd.lsd_common_db",
+        "rule": "no_increase",
+        "value": 0.34,
+        "min_coverage": 0.1,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "r33"
+        ],
+        "metric": "channel.sd.lsd_common_db",
+        "rule": "all_no_increase",
+        "value": 0.0,
+        "min_coverage": 0.1,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      }
+    ]
+  },
+  "ambe-damaged-frames-final": {
+    "description": "Damaged D-STAR and rate-33 frames (issue #253; docs/dvsi-parity.md, \"December 2026: damaged frames with soft decisions\"). The soft frame decoders of D-STAR and rate 33 choose C0's word with its overall parity cell, by an exact soft search over the extended Golay (24,12) code, and D-STAR's C1 with its parity cell (fr[2][10] under the sequence's 24th bit); a soft frame whose decoded words contradict too much of what was received (a judged cell changed and 2 A0 + A1 > 33 R^2 over the cells judged, or 2 k0 + k1 > 8 when fewer than 12 cells of a word carry a confidence) plays as a lost frame (MBE_PROCESS_FLAG_SOFT_REJECTED: a repeat, muted on the 4th in a row or, at rate 33, while the error rate is above 0.096, the first of a run included; D-STAR's mute on an error level above 510 is for hard decisions only); D-STAR predicts the frames after a lost frame (C0 uncorrectable with hard decisions, rejected with soft ones) from the last good frame (docs/dvsi-parity.md, \"D-STAR channel errors\"); and D-STAR's hard-decision mute level rises from 342 to 510, about 12% bit errors (docs/dvsi-parity.md, \"D-STAR muting under channel errors\"). Also in the change set and expected to move no scored decode: mbe_golay2312() counts its corrections when in and out are one buffer, D-STAR's public C0 and data ECC helpers count parity errors, and mbe_encodeDStarDVData() refuses frame cells that are not 0 or 1. A clean frame decodes exactly as before, so no speech, tone or encoder output of the three modes changes, and no P25 decode changes at all. On damaged frames several of these rules depart from DVSI's decoder on purpose: it mutes hard-decision D-STAR input from about 7% bit errors, repeats no D-STAR frame on soft input and predicts the frame after a lost one from the lost frame's decode. So on the channel partition the measures of agreement with DVSI's decode move away where these rules act, and the measure the change is for is the library's distance from its own decode of the clean bits (channel.<hd|sd>.own_clean_lsd_db, beside DVSI's distance from its own, dvsi_clean_lsd_db). The listening-quality limits of the change, on simulated radio links, are checked by tools/quality/link_gates.py, not by these sets. The changed channel vectors were predicted, and the bounds on the 10.6% soft vectors set, from a scratch build of the same rules (an environment switch, outside the repository), which stood 4.96 dB (D-STAR) and 4.66 dB (rate 33) from the library's own clean decode there. The other figures in these descriptions were measured before these sets were declared, on the scoreboard's runs of the finished library and the baseline aligning freely; the channel vectors are aligned by the comparison of the clean bits, which the change leaves as it was, so their joint lags are the free runs' own. The baseline is origin/main (2c67e24). How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), Debug builds of the baseline's tools and the candidate's, the candidate's decoder decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges. Final (irstia and mark), declared with the others and scored once, on a run of its own, after the change has been reviewed: every decode and every encoder row of the three modes the baseline's, every encoding hashed.",
+    "partition": "final",
+    "checks": [
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      }
+    ]
+  },
+  "imbe-gain-step-development": {
+    "description": "The IMBE gain step of b6 at 23 harmonics (issue #259; docs/dvsi-parity.md, \"P25: the gain step at 23 harmonics\"). The table of the gain vector's uniform quantizers (ba[] in imbe7200x4400_const.h) held 0.068 for b6 (G5) at L = 23 where TIA-102.BABA Annex F prints 0.058; the entry is the annex's now. The P25 and ProVoice decoder and the IMBE encoder read the one table, so a P25 decode changes from its first frame of 23 harmonics (pitch codes 60 to 63) on, through the prediction's memory, and the IMBE encoder's bits can change from the first such frame it sends; D-STAR and rate 33 read other tables and change nowhere. DVSI's P25 decoder follows 0.058 and its encoder's bits fit the 0.058 grid (measured before these sets were declared, on scratch builds outside the repository that differ from main in this one value), so the decode of DVSI's bits moves toward DVSI's decode and toward the input by a little, on the means; a single vector may move the other way by a rounding-sized amount, which the per-vector bounds allow. The encoder's measures neither gain nor lose and are held to tolerances the maintainer set, 0.001 dB on a mean and 0.005 dB on a vector for the two spectral distances (the scratch builds moved them by +0.0001 to +0.0003 dB on three of the four means and by -0.0006 dB on the fourth, and on single vectors by up to 0.0023 dB up and 0.0028 dB down); the unsigned level gap to DVSI's encoding may not rise on the mean and by at most 0.01 dB on a vector (it fell by 0.0015 dB on the development mean and rose by 0.0053 dB on dam40, the recording 40 dB down); the encoding's level against the input is not gated, DVSI's level being the target where the two differ. The counts and the changed tone and channel vectors were predicted from the scratch builds: every development vector and three of the five validation vectors hold a frame of 23 harmonics (t03 and t04 hold none), as do two tone vectors and dam's channel-error vectors. The baseline is origin/main (98eaa18); the candidate is that tree with the entry corrected and nothing else of this change set (the change of the prediction's upper edge follows it on the same branch and has sets of its own, prediction-edge, which take this candidate as their baseline). How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), Debug builds of the baseline's tools and the candidate's, the candidate's decoder decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges. Development (20 vectors): for P25, against DVSI's decode the mean waveform correlation does not fall and the mean log-spectral distance does not rise, against the input the mean log-spectral distance does not rise; no vector's correlation falls by more than 1e-6 or distance rises by more than 0.002 dB; the level against DVSI's decode moves by at most 0.01 dB on the mean and 0.05 dB on a vector (t01 moved 0.023 dB toward it); rail samples do not rise on the mean and by at most 3 on a vector; the encoder's bounds above; 23 P25 decodes and 23 P25 encodings change in the run, no D-STAR or rate-33 decode or encoder row, every encoding hashed. Added after the review of the branch, no limit changed: the rail counts are required on every vector. Added after the second review, no limit changed: both runs' hashes of every speech decode are required (speech.pcm_unhashed_vectors 0), since the count of changed decodes takes a missing hash for a change.",
+    "partition": "development",
+    "checks": [
+      {
+        "mode": "p25",
+        "metric": "vs_dvsi.waveform_corr_unshifted",
+        "rule": "no_decrease",
+        "value": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "vs_dvsi.waveform_corr_unshifted",
+        "rule": "all_no_decrease",
+        "value": 1e-06,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "vs_dvsi.lsd_db",
+        "rule": "no_increase",
+        "value": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "vs_dvsi.lsd_db",
+        "rule": "all_no_increase",
+        "value": 0.002
+      },
+      {
+        "mode": "p25",
+        "metric": "ours.lsd_db",
+        "rule": "no_increase",
+        "value": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "ours.lsd_db",
+        "rule": "all_no_increase",
+        "value": 0.002
+      },
+      {
+        "mode": "p25",
+        "metric": "vs_dvsi.level_offset_db",
+        "rule": "abs_delta_max",
+        "value": 0.01,
+        "worst": 0.05,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "ours.pcm_rail_samples",
+        "rule": "no_increase",
+        "value": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "ours.pcm_rail_samples",
+        "rule": "all_no_increase",
+        "value": 3.0
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.lsd_db",
+        "rule": "no_increase",
+        "value": 0.001,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.lsd_db",
+        "rule": "all_no_increase",
+        "value": 0.005
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.vs_dvsi_bits.lsd_db",
+        "rule": "no_increase",
+        "value": 0.001,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.vs_dvsi_bits.lsd_db",
+        "rule": "all_no_increase",
+        "value": 0.005
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.level_gap_db",
+        "rule": "no_increase",
+        "value": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.level_gap_db",
+        "rule": "all_no_increase",
+        "value": 0.01
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.pcm_rail_samples",
+        "rule": "all_no_increase",
+        "value": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.rail_excess_samples",
+        "rule": "all_no_increase",
+        "value": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": [
+          "dstar",
+          "r33"
+        ],
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "r33"
+        ],
+        "metric": "encoder.rows_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": "p25",
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "min",
+        "value": 23
+      },
+      {
+        "mode": "p25",
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 23
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.rows_changed_vectors",
+        "rule": "min",
+        "value": 23
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.rows_changed_vectors",
+        "rule": "max",
+        "value": 23
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      }
+    ]
+  },
+  "imbe-gain-step-validation": {
+    "description": "The IMBE gain step of b6 at 23 harmonics (issue #259; docs/dvsi-parity.md, \"P25: the gain step at 23 harmonics\"). The table of the gain vector's uniform quantizers (ba[] in imbe7200x4400_const.h) held 0.068 for b6 (G5) at L = 23 where TIA-102.BABA Annex F prints 0.058; the entry is the annex's now. The P25 and ProVoice decoder and the IMBE encoder read the one table, so a P25 decode changes from its first frame of 23 harmonics (pitch codes 60 to 63) on, through the prediction's memory, and the IMBE encoder's bits can change from the first such frame it sends; D-STAR and rate 33 read other tables and change nowhere. DVSI's P25 decoder follows 0.058 and its encoder's bits fit the 0.058 grid (measured before these sets were declared, on scratch builds outside the repository that differ from main in this one value), so the decode of DVSI's bits moves toward DVSI's decode and toward the input by a little, on the means; a single vector may move the other way by a rounding-sized amount, which the per-vector bounds allow. The encoder's measures neither gain nor lose and are held to tolerances the maintainer set, 0.001 dB on a mean and 0.005 dB on a vector for the two spectral distances (the scratch builds moved them by +0.0001 to +0.0003 dB on three of the four means and by -0.0006 dB on the fourth, and on single vectors by up to 0.0023 dB up and 0.0028 dB down); the unsigned level gap to DVSI's encoding may not rise on the mean and by at most 0.01 dB on a vector (it fell by 0.0015 dB on the development mean and rose by 0.0053 dB on dam40, the recording 40 dB down); the encoding's level against the input is not gated, DVSI's level being the target where the two differ. The counts and the changed tone and channel vectors were predicted from the scratch builds: every development vector and three of the five validation vectors hold a frame of 23 harmonics (t03 and t04 hold none), as do two tone vectors and dam's channel-error vectors. The baseline is origin/main (98eaa18); the candidate is that tree with the entry corrected and nothing else of this change set (the change of the prediction's upper edge follows it on the same branch and has sets of its own, prediction-edge, which take this candidate as their baseline). How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), Debug builds of the baseline's tools and the candidate's, the candidate's decoder decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges. Validation (5 vectors, t03 and t04 unchanged): the checks of the development set. Added after the review of the branch, no limit changed: the rail counts are required on every vector. Added after the second review, no limit changed: both runs' hashes of every speech decode are required (speech.pcm_unhashed_vectors 0), since the count of changed decodes takes a missing hash for a change.",
+    "partition": "validation",
+    "checks": [
+      {
+        "mode": "p25",
+        "metric": "vs_dvsi.waveform_corr_unshifted",
+        "rule": "no_decrease",
+        "value": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "vs_dvsi.waveform_corr_unshifted",
+        "rule": "all_no_decrease",
+        "value": 1e-06,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "vs_dvsi.lsd_db",
+        "rule": "no_increase",
+        "value": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "vs_dvsi.lsd_db",
+        "rule": "all_no_increase",
+        "value": 0.002
+      },
+      {
+        "mode": "p25",
+        "metric": "ours.lsd_db",
+        "rule": "no_increase",
+        "value": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "ours.lsd_db",
+        "rule": "all_no_increase",
+        "value": 0.002
+      },
+      {
+        "mode": "p25",
+        "metric": "vs_dvsi.level_offset_db",
+        "rule": "abs_delta_max",
+        "value": 0.01,
+        "worst": 0.05,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "ours.pcm_rail_samples",
+        "rule": "no_increase",
+        "value": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "ours.pcm_rail_samples",
+        "rule": "all_no_increase",
+        "value": 3.0
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.lsd_db",
+        "rule": "no_increase",
+        "value": 0.001,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.lsd_db",
+        "rule": "all_no_increase",
+        "value": 0.005
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.vs_dvsi_bits.lsd_db",
+        "rule": "no_increase",
+        "value": 0.001,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.vs_dvsi_bits.lsd_db",
+        "rule": "all_no_increase",
+        "value": 0.005
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.level_gap_db",
+        "rule": "no_increase",
+        "value": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.level_gap_db",
+        "rule": "all_no_increase",
+        "value": 0.01
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.pcm_rail_samples",
+        "rule": "all_no_increase",
+        "value": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.rail_excess_samples",
+        "rule": "all_no_increase",
+        "value": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": [
+          "dstar",
+          "r33"
+        ],
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "r33"
+        ],
+        "metric": "encoder.rows_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": "p25",
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "min",
+        "value": 23
+      },
+      {
+        "mode": "p25",
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 23
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.rows_changed_vectors",
+        "rule": "min",
+        "value": 23
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.rows_changed_vectors",
+        "rule": "max",
+        "value": 23
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      }
+    ]
+  },
+  "imbe-gain-step-tones": {
+    "description": "The IMBE gain step of b6 at 23 harmonics (issue #259; docs/dvsi-parity.md, \"P25: the gain step at 23 harmonics\"). The table of the gain vector's uniform quantizers (ba[] in imbe7200x4400_const.h) held 0.068 for b6 (G5) at L = 23 where TIA-102.BABA Annex F prints 0.058; the entry is the annex's now. The P25 and ProVoice decoder and the IMBE encoder read the one table, so a P25 decode changes from its first frame of 23 harmonics (pitch codes 60 to 63) on, through the prediction's memory, and the IMBE encoder's bits can change from the first such frame it sends; D-STAR and rate 33 read other tables and change nowhere. DVSI's P25 decoder follows 0.058 and its encoder's bits fit the 0.058 grid (measured before these sets were declared, on scratch builds outside the repository that differ from main in this one value), so the decode of DVSI's bits moves toward DVSI's decode and toward the input by a little, on the means; a single vector may move the other way by a rounding-sized amount, which the per-vector bounds allow. The encoder's measures neither gain nor lose and are held to tolerances the maintainer set, 0.001 dB on a mean and 0.005 dB on a vector for the two spectral distances (the scratch builds moved them by +0.0001 to +0.0003 dB on three of the four means and by -0.0006 dB on the fourth, and on single vectors by up to 0.0023 dB up and 0.0028 dB down); the unsigned level gap to DVSI's encoding may not rise on the mean and by at most 0.01 dB on a vector (it fell by 0.0015 dB on the development mean and rose by 0.0053 dB on dam40, the recording 40 dB down); the encoding's level against the input is not gated, DVSI's level being the target where the two differ. The counts and the changed tone and channel vectors were predicted from the scratch builds: every development vector and three of the five validation vectors hold a frame of 23 harmonics (t03 and t04 hold none), as do two tone vectors and dam's channel-error vectors. The baseline is origin/main (98eaa18); the candidate is that tree with the entry corrected and nothing else of this change set (the change of the prediction's upper edge follows it on the same branch and has sets of its own, prediction-edge, which take this candidate as their baseline). How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), Debug builds of the baseline's tools and the candidate's, the candidate's decoder decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges. Tones (52 vectors): the P25 decodes that change are alltone (its single tone at 156.25 Hz, pitch code 63, is the one tone row at 23 harmonics) and cpvbad, by name; no D-STAR or rate-33 tone decode changes; no P25 tone measure moves (detector agreement on all 52, level, frequency, twist and wrong-tone rate where a vector measures them). The tone word and the mark of every frame, which the scoreboard does not read, are compared apart (docs/dvsi-parity.md, same section). Added after the review of the branch, no limit changed: each measure that only some vectors have is required on the vectors that have it (level, frequency and wrong-tone share on 49 of the 52, twist on 48), so that a measurement missing from both runs fails the set.",
+    "partition": "tones",
+    "checks": [
+      {
+        "mode": "p25",
+        "metric": "tone.pcm_changed_vectors",
+        "rule": "changed_names",
+        "value": [
+          "alltone",
+          "cpvbad"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "r33"
+        ],
+        "metric": "tone.pcm_changed_vectors",
+        "rule": "changed_names",
+        "value": []
+      },
+      {
+        "mode": "p25",
+        "metric": "tone.detector_agreement",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "tone.level_abs_error_db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alert",
+          "alltone",
+          "cp0",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9",
+          "knox_1",
+          "knox_10",
+          "knox_11",
+          "knox_12",
+          "knox_13",
+          "knox_14",
+          "knox_15",
+          "knox_16",
+          "knox_2",
+          "knox_3",
+          "knox_4",
+          "knox_5",
+          "knox_6",
+          "knox_7",
+          "knox_8",
+          "knox_9"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "tone.freq_rel_error",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alert",
+          "alltone",
+          "cp0",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9",
+          "knox_1",
+          "knox_10",
+          "knox_11",
+          "knox_12",
+          "knox_13",
+          "knox_14",
+          "knox_15",
+          "knox_16",
+          "knox_2",
+          "knox_3",
+          "knox_4",
+          "knox_5",
+          "knox_6",
+          "knox_7",
+          "knox_8",
+          "knox_9"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "tone.balance_abs_error_db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alltone",
+          "cp0",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9",
+          "knox_1",
+          "knox_10",
+          "knox_11",
+          "knox_12",
+          "knox_13",
+          "knox_14",
+          "knox_15",
+          "knox_16",
+          "knox_2",
+          "knox_3",
+          "knox_4",
+          "knox_5",
+          "knox_6",
+          "knox_7",
+          "knox_8",
+          "knox_9"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "tone.wrong_tone_fraction",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alert",
+          "alltone",
+          "cp0",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9",
+          "knox_1",
+          "knox_10",
+          "knox_11",
+          "knox_12",
+          "knox_13",
+          "knox_14",
+          "knox_15",
+          "knox_16",
+          "knox_2",
+          "knox_3",
+          "knox_4",
+          "knox_5",
+          "knox_6",
+          "knox_7",
+          "knox_8",
+          "knox_9"
+        ]
+      }
+    ]
+  },
+  "imbe-gain-step-channel": {
+    "description": "The IMBE gain step of b6 at 23 harmonics (issue #259; docs/dvsi-parity.md, \"P25: the gain step at 23 harmonics\"). The table of the gain vector's uniform quantizers (ba[] in imbe7200x4400_const.h) held 0.068 for b6 (G5) at L = 23 where TIA-102.BABA Annex F prints 0.058; the entry is the annex's now. The P25 and ProVoice decoder and the IMBE encoder read the one table, so a P25 decode changes from its first frame of 23 harmonics (pitch codes 60 to 63) on, through the prediction's memory, and the IMBE encoder's bits can change from the first such frame it sends; D-STAR and rate 33 read other tables and change nowhere. DVSI's P25 decoder follows 0.058 and its encoder's bits fit the 0.058 grid (measured before these sets were declared, on scratch builds outside the repository that differ from main in this one value), so the decode of DVSI's bits moves toward DVSI's decode and toward the input by a little, on the means; a single vector may move the other way by a rounding-sized amount, which the per-vector bounds allow. The encoder's measures neither gain nor lose and are held to tolerances the maintainer set, 0.001 dB on a mean and 0.005 dB on a vector for the two spectral distances (the scratch builds moved them by +0.0001 to +0.0003 dB on three of the four means and by -0.0006 dB on the fourth, and on single vectors by up to 0.0023 dB up and 0.0028 dB down); the unsigned level gap to DVSI's encoding may not rise on the mean and by at most 0.01 dB on a vector (it fell by 0.0015 dB on the development mean and rose by 0.0053 dB on dam40, the recording 40 dB down); the encoding's level against the input is not gated, DVSI's level being the target where the two differ. The counts and the changed tone and channel vectors were predicted from the scratch builds: every development vector and three of the five validation vectors hold a frame of 23 harmonics (t03 and t04 hold none), as do two tone vectors and dam's channel-error vectors. The baseline is origin/main (98eaa18); the candidate is that tree with the entry corrected and nothing else of this change set (the change of the prediction's upper edge follows it on the same branch and has sets of its own, prediction-edge, which take this candidate as their baseline). How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), Debug builds of the baseline's tools and the candidate's, the candidate's decoder decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges. Channel (dam's eight error vectors): every P25 decode changes (dam holds frames of 23 harmonics), no D-STAR or rate-33 one; no mute decision changes in any mode; for P25, hard and soft decisions each on their four vectors, the mute and repeat rates and the agreement with DVSI's mutes stay as they were, the library's distance from its own decode of the clean bits does not rise on the mean and by at most 0.001 dB on a vector (the scratch builds: means down 0.0004 and 0.0003 dB, largest single rise 0.000015 dB), its shares over 3 and 6 dB stay, the distance from DVSI's decode on the common frames does not rise on the mean, and the clean comparison covers every frame. Added after the second review, no limit changed: the coverage of the clean comparison is required on the four rates of each decision type and held as it was (the minimum on its mean passes with one rate missing from both runs).",
+    "partition": "channel",
+    "checks": [
+      {
+        "mode": "p25",
+        "metric": "channel.pcm_changed_vectors",
+        "rule": "changed_names",
+        "value": [
+          "dam_e10_hd",
+          "dam_e10_sd",
+          "dam_e1_hd",
+          "dam_e1_sd",
+          "dam_e2_hd",
+          "dam_e2_sd",
+          "dam_e5_hd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "r33"
+        ],
+        "metric": "channel.pcm_changed_vectors",
+        "rule": "changed_names",
+        "value": []
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.mute_changed_vectors",
+        "rule": "changed_names",
+        "value": []
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.hd.mute_agreement",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.hd.mute_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.hd.false_mute_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.hd.missed_mute_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.hd.repeat_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.hd.own_over_3db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.hd.own_over_6db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.sd.mute_agreement",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.sd.mute_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.sd.false_mute_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.sd.missed_mute_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.sd.repeat_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.sd.own_over_3db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.sd.own_over_6db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.hd.own_clean_lsd_db",
+        "rule": "no_increase",
+        "value": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.hd.own_clean_lsd_db",
+        "rule": "all_no_increase",
+        "value": 0.001,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.hd.lsd_common_db",
+        "rule": "no_increase",
+        "value": 0.0,
+        "min_coverage": 0.1,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.hd.clean_lsd_coverage",
+        "rule": "min",
+        "value": 1.0
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.hd.clean_lsd_coverage",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.sd.own_clean_lsd_db",
+        "rule": "no_increase",
+        "value": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.sd.own_clean_lsd_db",
+        "rule": "all_no_increase",
+        "value": 0.001,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.sd.lsd_common_db",
+        "rule": "no_increase",
+        "value": 0.0,
+        "min_coverage": 0.1,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.sd.clean_lsd_coverage",
+        "rule": "min",
+        "value": 1.0
+      },
+      {
+        "mode": "p25",
+        "metric": "channel.sd.clean_lsd_coverage",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      }
+    ]
+  },
+  "imbe-gain-step-final": {
+    "description": "The IMBE gain step of b6 at 23 harmonics (issue #259; docs/dvsi-parity.md, \"P25: the gain step at 23 harmonics\"). The table of the gain vector's uniform quantizers (ba[] in imbe7200x4400_const.h) held 0.068 for b6 (G5) at L = 23 where TIA-102.BABA Annex F prints 0.058; the entry is the annex's now. The P25 and ProVoice decoder and the IMBE encoder read the one table, so a P25 decode changes from its first frame of 23 harmonics (pitch codes 60 to 63) on, through the prediction's memory, and the IMBE encoder's bits can change from the first such frame it sends; D-STAR and rate 33 read other tables and change nowhere. DVSI's P25 decoder follows 0.058 and its encoder's bits fit the 0.058 grid (measured before these sets were declared, on scratch builds outside the repository that differ from main in this one value), so the decode of DVSI's bits moves toward DVSI's decode and toward the input by a little, on the means; a single vector may move the other way by a rounding-sized amount, which the per-vector bounds allow. The encoder's measures neither gain nor lose and are held to tolerances the maintainer set, 0.001 dB on a mean and 0.005 dB on a vector for the two spectral distances (the scratch builds moved them by +0.0001 to +0.0003 dB on three of the four means and by -0.0006 dB on the fourth, and on single vectors by up to 0.0023 dB up and 0.0028 dB down); the unsigned level gap to DVSI's encoding may not rise on the mean and by at most 0.01 dB on a vector (it fell by 0.0015 dB on the development mean and rose by 0.0053 dB on dam40, the recording 40 dB down); the encoding's level against the input is not gated, DVSI's level being the target where the two differ. The counts and the changed tone and channel vectors were predicted from the scratch builds: every development vector and three of the five validation vectors hold a frame of 23 harmonics (t03 and t04 hold none), as do two tone vectors and dam's channel-error vectors. The baseline is origin/main (98eaa18); the candidate is that tree with the entry corrected and nothing else of this change set (the change of the prediction's upper edge follows it on the same branch and has sets of its own, prediction-edge, which take this candidate as their baseline). How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), Debug builds of the baseline's tools and the candidate's, the candidate's decoder decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges. Final (irstia and mark), declared with the others, nothing of it read before, and scored once, on a run of its own, after the change has been reviewed: for P25 the per-vector bounds of the development set, a mean of two vectors proving little (the correlation against DVSI's decode down by at most 1e-6 on a vector, the distances up by at most 0.002 dB, the level within 0.05 dB, the encoder's distances up by at most 0.005 dB and its level gap by at most 0.01 dB; at most three more samples at the rail in a decode of DVSI's bits, as the development set allows a vector, and none more in the decode of an encoding); no D-STAR or rate-33 decode or encoder row changes; every encoding hashed. How many of the two P25 decodes change is not predicted (their bits were not scanned); each that changes is compared with the baseline's up to its first frame of 23 harmonics by the run's own records. Added after the review of the branch, no limit changed: the rail counts are required on every vector. Added after the second review, no limit changed: both runs' hashes of every speech decode are required (speech.pcm_unhashed_vectors 0), since the count of changed decodes takes a missing hash for a change.",
+    "partition": "final",
+    "checks": [
+      {
+        "mode": "p25",
+        "metric": "vs_dvsi.waveform_corr_unshifted",
+        "rule": "all_no_decrease",
+        "value": 1e-06,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "vs_dvsi.lsd_db",
+        "rule": "all_no_increase",
+        "value": 0.002,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "ours.lsd_db",
+        "rule": "all_no_increase",
+        "value": 0.002,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "vs_dvsi.level_offset_db",
+        "rule": "abs_delta_max",
+        "value": 0.05,
+        "worst": 0.05,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "ours.pcm_rail_samples",
+        "rule": "all_no_increase",
+        "value": 3.0,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.lsd_db",
+        "rule": "all_no_increase",
+        "value": 0.005,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.vs_dvsi_bits.lsd_db",
+        "rule": "all_no_increase",
+        "value": 0.005,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.level_gap_db",
+        "rule": "all_no_increase",
+        "value": 0.01,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.pcm_rail_samples",
+        "rule": "all_no_increase",
+        "value": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": "p25",
+        "metric": "encoder.rail_excess_samples",
+        "rule": "all_no_increase",
+        "value": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": [
+          "dstar",
+          "r33"
+        ],
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "r33"
+        ],
+        "metric": "encoder.rows_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      }
+    ]
+  },
+  "prediction-edge-development": {
+    "description": "The upper edge of the spectral amplitude prediction (docs/dvsi-parity.md, \"The prediction's upper edge\"). A frame's log2 amplitudes are predicted from the previous frame's at the positions (L(-1) / L) l, and above the previous frame's harmonic count the previous top amplitude stands (TIA-102.BABA eqs 57 and 79; TIA-102.BABA-1 eqs 15 and 45). Where the count did not rise, the three parameter decoders and the encoders' prediction steps took the top harmonic's upper tap from the slot above the previous count as the state held it (an older frame's amplitude, or the initial value): with a weight of 0 where the position is exact and of up to 3.8e-6 where it rounds up. They read the previous top amplitude there now. The decodes of all three modes therefore move by rounding-sized amounts wherever a position rounds up, and after it through the prediction's memory. On scratch builds of the same rule (a compile-time switch, outside the repository), measured before these sets were declared: the decoded log2 amplitudes moved by at most 3.0e-5, the 16-bit decodes of most speech vectors changed in some samples, the log-spectral distances moved by at most 3.2e-6 dB on a vector (P25's dam_e2_sd, against its own clean decode) and 9.0e-7 dB on a mean, and the waveform correlation with DVSI's decode (vs_dvsi.waveform_corr_unshifted, the one gated) by less than 4e-9, no tone measure and no mute decision changed, and no encoder row changed. These sets hold the change to that: each measure within a bound of eleven times or more what the scratch builds showed on a mean and thirty times or more on a vector, the changed vectors by count (speech) and by name (tones and channel) as the scratch builds changed them, every encoder row the baseline's. The baseline is the imbe-gain-step sets' candidate (origin/main 98eaa18 with the IMBE gain step of b6 at 23 harmonics corrected); the candidate is the branch's head. How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), Debug builds of the baseline's tools and the candidate's, the candidate's decoder decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges. Development (20 vectors), all three modes: against DVSI's decode the waveform and envelope correlations within 1e-7 on the mean and 1e-6 on a vector, the log-spectral distance and the level within 1e-5 dB on the mean and 1e-4 dB on a vector; against the input the log-spectral distance within the same; no rail sample more or fewer; in the run 23 D-STAR, 21 P25 and 21 rate-33 speech decodes change in their 16-bit samples (of 25 each: dam40 and dam80 keep theirs in D-STAR, dam10, dam20, dam40 and dam80 in P25, dam, dam20, dam40 and dam80 at rate 33); no encoder row changes, every encoding hashed. Added after the review of the branch, no limit changed: the rail counts are required on every vector. Added after the second review, no limit changed: both runs' hashes of every speech decode are required (speech.pcm_unhashed_vectors 0), since the count of changed decodes takes a missing hash for a change.",
+    "partition": "development",
+    "checks": [
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "vs_dvsi.waveform_corr_unshifted",
+        "rule": "abs_delta_max",
+        "value": 1e-07,
+        "worst": 1e-06,
+        "every_vector": true
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "vs_dvsi.env_corr",
+        "rule": "abs_delta_max",
+        "value": 1e-07,
+        "worst": 1e-06,
+        "every_vector": true
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "vs_dvsi.lsd_db",
+        "rule": "abs_delta_max",
+        "value": 1e-05,
+        "worst": 0.0001,
+        "every_vector": true
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "ours.lsd_db",
+        "rule": "abs_delta_max",
+        "value": 1e-05,
+        "worst": 0.0001,
+        "every_vector": true
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "vs_dvsi.level_offset_db",
+        "rule": "abs_delta_max",
+        "value": 1e-05,
+        "worst": 0.0001,
+        "every_vector": true
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "ours.pcm_rail_samples",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": "dstar",
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "min",
+        "value": 23
+      },
+      {
+        "mode": "dstar",
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 23
+      },
+      {
+        "mode": "p25",
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "min",
+        "value": 21
+      },
+      {
+        "mode": "p25",
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 21
+      },
+      {
+        "mode": "r33",
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "min",
+        "value": 21
+      },
+      {
+        "mode": "r33",
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 21
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      }
+    ]
+  },
+  "prediction-edge-validation": {
+    "description": "The upper edge of the spectral amplitude prediction (docs/dvsi-parity.md, \"The prediction's upper edge\"). A frame's log2 amplitudes are predicted from the previous frame's at the positions (L(-1) / L) l, and above the previous frame's harmonic count the previous top amplitude stands (TIA-102.BABA eqs 57 and 79; TIA-102.BABA-1 eqs 15 and 45). Where the count did not rise, the three parameter decoders and the encoders' prediction steps took the top harmonic's upper tap from the slot above the previous count as the state held it (an older frame's amplitude, or the initial value): with a weight of 0 where the position is exact and of up to 3.8e-6 where it rounds up. They read the previous top amplitude there now. The decodes of all three modes therefore move by rounding-sized amounts wherever a position rounds up, and after it through the prediction's memory. On scratch builds of the same rule (a compile-time switch, outside the repository), measured before these sets were declared: the decoded log2 amplitudes moved by at most 3.0e-5, the 16-bit decodes of most speech vectors changed in some samples, the log-spectral distances moved by at most 3.2e-6 dB on a vector (P25's dam_e2_sd, against its own clean decode) and 9.0e-7 dB on a mean, and the waveform correlation with DVSI's decode (vs_dvsi.waveform_corr_unshifted, the one gated) by less than 4e-9, no tone measure and no mute decision changed, and no encoder row changed. These sets hold the change to that: each measure within a bound of eleven times or more what the scratch builds showed on a mean and thirty times or more on a vector, the changed vectors by count (speech) and by name (tones and channel) as the scratch builds changed them, every encoder row the baseline's. The baseline is the imbe-gain-step sets' candidate (origin/main 98eaa18 with the IMBE gain step of b6 at 23 harmonics corrected); the candidate is the branch's head. How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), Debug builds of the baseline's tools and the candidate's, the candidate's decoder decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges. Validation (5 vectors, each changed in every mode): the checks of the development set. Added after the review of the branch, no limit changed: the rail counts are required on every vector. Added after the second review, no limit changed: both runs' hashes of every speech decode are required (speech.pcm_unhashed_vectors 0), since the count of changed decodes takes a missing hash for a change.",
+    "partition": "validation",
+    "checks": [
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "vs_dvsi.waveform_corr_unshifted",
+        "rule": "abs_delta_max",
+        "value": 1e-07,
+        "worst": 1e-06,
+        "every_vector": true
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "vs_dvsi.env_corr",
+        "rule": "abs_delta_max",
+        "value": 1e-07,
+        "worst": 1e-06,
+        "every_vector": true
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "vs_dvsi.lsd_db",
+        "rule": "abs_delta_max",
+        "value": 1e-05,
+        "worst": 0.0001,
+        "every_vector": true
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "ours.lsd_db",
+        "rule": "abs_delta_max",
+        "value": 1e-05,
+        "worst": 0.0001,
+        "every_vector": true
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "vs_dvsi.level_offset_db",
+        "rule": "abs_delta_max",
+        "value": 1e-05,
+        "worst": 0.0001,
+        "every_vector": true
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "ours.pcm_rail_samples",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": "dstar",
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "min",
+        "value": 23
+      },
+      {
+        "mode": "dstar",
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 23
+      },
+      {
+        "mode": "p25",
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "min",
+        "value": 21
+      },
+      {
+        "mode": "p25",
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 21
+      },
+      {
+        "mode": "r33",
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "min",
+        "value": 21
+      },
+      {
+        "mode": "r33",
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 21
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      }
+    ]
+  },
+  "prediction-edge-tones": {
+    "description": "The upper edge of the spectral amplitude prediction (docs/dvsi-parity.md, \"The prediction's upper edge\"). A frame's log2 amplitudes are predicted from the previous frame's at the positions (L(-1) / L) l, and above the previous frame's harmonic count the previous top amplitude stands (TIA-102.BABA eqs 57 and 79; TIA-102.BABA-1 eqs 15 and 45). Where the count did not rise, the three parameter decoders and the encoders' prediction steps took the top harmonic's upper tap from the slot above the previous count as the state held it (an older frame's amplitude, or the initial value): with a weight of 0 where the position is exact and of up to 3.8e-6 where it rounds up. They read the previous top amplitude there now. The decodes of all three modes therefore move by rounding-sized amounts wherever a position rounds up, and after it through the prediction's memory. On scratch builds of the same rule (a compile-time switch, outside the repository), measured before these sets were declared: the decoded log2 amplitudes moved by at most 3.0e-5, the 16-bit decodes of most speech vectors changed in some samples, the log-spectral distances moved by at most 3.2e-6 dB on a vector (P25's dam_e2_sd, against its own clean decode) and 9.0e-7 dB on a mean, and the waveform correlation with DVSI's decode (vs_dvsi.waveform_corr_unshifted, the one gated) by less than 4e-9, no tone measure and no mute decision changed, and no encoder row changed. These sets hold the change to that: each measure within a bound of eleven times or more what the scratch builds showed on a mean and thirty times or more on a vector, the changed vectors by count (speech) and by name (tones and channel) as the scratch builds changed them, every encoder row the baseline's. The baseline is the imbe-gain-step sets' candidate (origin/main 98eaa18 with the IMBE gain step of b6 at 23 harmonics corrected); the candidate is the branch's head. How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), Debug builds of the baseline's tools and the candidate's, the candidate's decoder decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges. Tones (52 vectors): the decodes whose 16-bit samples change, by name: D-STAR alltone, dtmf, dtmf60 and dtmf180; P25 alltone, dtmf and dtmf8r; rate 33 alltone, cpvbad and dtmfvbad (a tone frame's model is not predicted; the voice frames around the tones are). No tone measure moves in any mode: detector agreement on all 52 vectors, level, frequency, twist and wrong-tone rate where a vector measures them, and the encoders' tone frames (D-STAR and rate 33: agreement with DVSI's encoding and extra tone frames). Added after the review of the branch, no limit changed: each measure that only some vectors have is required on the vectors that have it (level, frequency and wrong-tone share on 49 of the 52 in P25 and at rate 33 and on 44 in D-STAR, twist on one fewer, the encoders' agreement on the vectors the scoreboard pairs), so that a measurement missing from both runs fails the set.",
+    "partition": "tones",
+    "checks": [
+      {
+        "mode": "dstar",
+        "metric": "tone.pcm_changed_vectors",
+        "rule": "changed_names",
+        "value": [
+          "alltone",
+          "dtmf",
+          "dtmf180",
+          "dtmf60"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "tone.pcm_changed_vectors",
+        "rule": "changed_names",
+        "value": [
+          "alltone",
+          "dtmf",
+          "dtmf8r"
+        ]
+      },
+      {
+        "mode": "r33",
+        "metric": "tone.pcm_changed_vectors",
+        "rule": "changed_names",
+        "value": [
+          "alltone",
+          "cpvbad",
+          "dtmfvbad"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "tone.detector_agreement",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": "dstar",
+        "metric": "tone.level_abs_error_db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alert",
+          "alltone",
+          "cp0",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9",
+          "knox_1",
+          "knox_10",
+          "knox_11",
+          "knox_12",
+          "knox_13",
+          "knox_15",
+          "knox_16",
+          "knox_4",
+          "knox_6",
+          "knox_8",
+          "knox_9"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "tone.level_abs_error_db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alert",
+          "alltone",
+          "cp0",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9",
+          "knox_1",
+          "knox_10",
+          "knox_11",
+          "knox_12",
+          "knox_13",
+          "knox_14",
+          "knox_15",
+          "knox_16",
+          "knox_2",
+          "knox_3",
+          "knox_4",
+          "knox_5",
+          "knox_6",
+          "knox_7",
+          "knox_8",
+          "knox_9"
+        ]
+      },
+      {
+        "mode": "r33",
+        "metric": "tone.level_abs_error_db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alert",
+          "alltone",
+          "cp0",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9",
+          "knox_1",
+          "knox_10",
+          "knox_11",
+          "knox_12",
+          "knox_13",
+          "knox_14",
+          "knox_15",
+          "knox_16",
+          "knox_2",
+          "knox_3",
+          "knox_4",
+          "knox_5",
+          "knox_6",
+          "knox_7",
+          "knox_8",
+          "knox_9"
+        ]
+      },
+      {
+        "mode": "dstar",
+        "metric": "tone.freq_rel_error",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alert",
+          "alltone",
+          "cp0",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9",
+          "knox_1",
+          "knox_10",
+          "knox_11",
+          "knox_12",
+          "knox_13",
+          "knox_15",
+          "knox_16",
+          "knox_4",
+          "knox_6",
+          "knox_8",
+          "knox_9"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "tone.freq_rel_error",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alert",
+          "alltone",
+          "cp0",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9",
+          "knox_1",
+          "knox_10",
+          "knox_11",
+          "knox_12",
+          "knox_13",
+          "knox_14",
+          "knox_15",
+          "knox_16",
+          "knox_2",
+          "knox_3",
+          "knox_4",
+          "knox_5",
+          "knox_6",
+          "knox_7",
+          "knox_8",
+          "knox_9"
+        ]
+      },
+      {
+        "mode": "r33",
+        "metric": "tone.freq_rel_error",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alert",
+          "alltone",
+          "cp0",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9",
+          "knox_1",
+          "knox_10",
+          "knox_11",
+          "knox_12",
+          "knox_13",
+          "knox_14",
+          "knox_15",
+          "knox_16",
+          "knox_2",
+          "knox_3",
+          "knox_4",
+          "knox_5",
+          "knox_6",
+          "knox_7",
+          "knox_8",
+          "knox_9"
+        ]
+      },
+      {
+        "mode": "dstar",
+        "metric": "tone.balance_abs_error_db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alltone",
+          "cp0",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9",
+          "knox_1",
+          "knox_10",
+          "knox_11",
+          "knox_12",
+          "knox_13",
+          "knox_15",
+          "knox_16",
+          "knox_4",
+          "knox_6",
+          "knox_8",
+          "knox_9"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "tone.balance_abs_error_db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alltone",
+          "cp0",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9",
+          "knox_1",
+          "knox_10",
+          "knox_11",
+          "knox_12",
+          "knox_13",
+          "knox_14",
+          "knox_15",
+          "knox_16",
+          "knox_2",
+          "knox_3",
+          "knox_4",
+          "knox_5",
+          "knox_6",
+          "knox_7",
+          "knox_8",
+          "knox_9"
+        ]
+      },
+      {
+        "mode": "r33",
+        "metric": "tone.balance_abs_error_db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alltone",
+          "cp0",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9",
+          "knox_1",
+          "knox_10",
+          "knox_11",
+          "knox_12",
+          "knox_13",
+          "knox_14",
+          "knox_15",
+          "knox_16",
+          "knox_2",
+          "knox_3",
+          "knox_4",
+          "knox_5",
+          "knox_6",
+          "knox_7",
+          "knox_8",
+          "knox_9"
+        ]
+      },
+      {
+        "mode": "dstar",
+        "metric": "tone.wrong_tone_fraction",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alert",
+          "alltone",
+          "cp0",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9",
+          "knox_1",
+          "knox_10",
+          "knox_11",
+          "knox_12",
+          "knox_13",
+          "knox_15",
+          "knox_16",
+          "knox_4",
+          "knox_6",
+          "knox_8",
+          "knox_9"
+        ]
+      },
+      {
+        "mode": "p25",
+        "metric": "tone.wrong_tone_fraction",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alert",
+          "alltone",
+          "cp0",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9",
+          "knox_1",
+          "knox_10",
+          "knox_11",
+          "knox_12",
+          "knox_13",
+          "knox_14",
+          "knox_15",
+          "knox_16",
+          "knox_2",
+          "knox_3",
+          "knox_4",
+          "knox_5",
+          "knox_6",
+          "knox_7",
+          "knox_8",
+          "knox_9"
+        ]
+      },
+      {
+        "mode": "r33",
+        "metric": "tone.wrong_tone_fraction",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alert",
+          "alltone",
+          "cp0",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9",
+          "knox_1",
+          "knox_10",
+          "knox_11",
+          "knox_12",
+          "knox_13",
+          "knox_14",
+          "knox_15",
+          "knox_16",
+          "knox_2",
+          "knox_3",
+          "knox_4",
+          "knox_5",
+          "knox_6",
+          "knox_7",
+          "knox_8",
+          "knox_9"
+        ]
+      },
+      {
+        "mode": "dstar",
+        "metric": "tone.encoder_agreement",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alert",
+          "alltone",
+          "cp0",
+          "cp1",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtmfvbad",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9"
+        ]
+      },
+      {
+        "mode": "r33",
+        "metric": "tone.encoder_agreement",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "alert",
+          "alltone",
+          "cp0",
+          "cp1",
+          "cp2",
+          "cp31",
+          "dtmf",
+          "dtmf100",
+          "dtmf15n",
+          "dtmf15p",
+          "dtmf180",
+          "dtmf25",
+          "dtmf4",
+          "dtmf4r",
+          "dtmf50",
+          "dtmf60",
+          "dtmf8",
+          "dtmf8r",
+          "dtmfvbad",
+          "dtone_1",
+          "dtone_10",
+          "dtone_11",
+          "dtone_12",
+          "dtone_13",
+          "dtone_14",
+          "dtone_15",
+          "dtone_16",
+          "dtone_2",
+          "dtone_3",
+          "dtone_4",
+          "dtone_5",
+          "dtone_6",
+          "dtone_7",
+          "dtone_8",
+          "dtone_9",
+          "knox_1",
+          "knox_10",
+          "knox_11",
+          "knox_12",
+          "knox_13",
+          "knox_14",
+          "knox_15",
+          "knox_16",
+          "knox_2",
+          "knox_3",
+          "knox_4",
+          "knox_5",
+          "knox_6",
+          "knox_7",
+          "knox_8",
+          "knox_9"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "r33"
+        ],
+        "metric": "tone.encoder_extra_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "every_vector": true
+      }
+    ]
+  },
+  "prediction-edge-channel": {
+    "description": "The upper edge of the spectral amplitude prediction (docs/dvsi-parity.md, \"The prediction's upper edge\"). A frame's log2 amplitudes are predicted from the previous frame's at the positions (L(-1) / L) l, and above the previous frame's harmonic count the previous top amplitude stands (TIA-102.BABA eqs 57 and 79; TIA-102.BABA-1 eqs 15 and 45). Where the count did not rise, the three parameter decoders and the encoders' prediction steps took the top harmonic's upper tap from the slot above the previous count as the state held it (an older frame's amplitude, or the initial value): with a weight of 0 where the position is exact and of up to 3.8e-6 where it rounds up. They read the previous top amplitude there now. The decodes of all three modes therefore move by rounding-sized amounts wherever a position rounds up, and after it through the prediction's memory. On scratch builds of the same rule (a compile-time switch, outside the repository), measured before these sets were declared: the decoded log2 amplitudes moved by at most 3.0e-5, the 16-bit decodes of most speech vectors changed in some samples, the log-spectral distances moved by at most 3.2e-6 dB on a vector (P25's dam_e2_sd, against its own clean decode) and 9.0e-7 dB on a mean, and the waveform correlation with DVSI's decode (vs_dvsi.waveform_corr_unshifted, the one gated) by less than 4e-9, no tone measure and no mute decision changed, and no encoder row changed. These sets hold the change to that: each measure within a bound of eleven times or more what the scratch builds showed on a mean and thirty times or more on a vector, the changed vectors by count (speech) and by name (tones and channel) as the scratch builds changed them, every encoder row the baseline's. The baseline is the imbe-gain-step sets' candidate (origin/main 98eaa18 with the IMBE gain step of b6 at 23 harmonics corrected); the candidate is the branch's head. How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), Debug builds of the baseline's tools and the candidate's, the candidate's decoder decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges. Channel (dam's eight error vectors): the decodes whose 16-bit samples change, by name: all eight in D-STAR and in P25, six at rate 33 (those at 2.2% bit errors keep theirs); no mute decision changes; hard and soft decisions each on their four vectors, in every mode: the mute and repeat rates and the agreement with DVSI's mutes as they were, the library's distance from its own decode of the clean bits and its distance from DVSI's decode on the common frames within 1e-5 dB on the mean and 1e-4 dB on a vector, and the clean comparison covering every frame. Added after the review of the branch: the shares of loud frames more than 3 dB and more than 6 dB from the decoder's own clean decode, hard and soft decisions, in every mode, as they were. Added after the second review, no limit changed: the coverage of the clean comparison is required on the four rates of each decision type and held as it was (the minimum on its mean passes with one rate missing from both runs).",
+    "partition": "channel",
+    "checks": [
+      {
+        "mode": [
+          "dstar",
+          "p25"
+        ],
+        "metric": "channel.pcm_changed_vectors",
+        "rule": "changed_names",
+        "value": [
+          "dam_e10_hd",
+          "dam_e10_sd",
+          "dam_e1_hd",
+          "dam_e1_sd",
+          "dam_e2_hd",
+          "dam_e2_sd",
+          "dam_e5_hd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": "r33",
+        "metric": "channel.pcm_changed_vectors",
+        "rule": "changed_names",
+        "value": [
+          "dam_e10_hd",
+          "dam_e10_sd",
+          "dam_e1_hd",
+          "dam_e1_sd",
+          "dam_e5_hd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.mute_changed_vectors",
+        "rule": "changed_names",
+        "value": []
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.hd.mute_agreement",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.hd.mute_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.hd.repeat_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.hd.own_over_3db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.hd.own_over_6db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.sd.mute_agreement",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.sd.mute_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.sd.repeat_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.sd.own_over_3db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.sd.own_over_6db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.hd.own_clean_lsd_db",
+        "rule": "abs_delta_max",
+        "value": 1e-05,
+        "worst": 0.0001,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.hd.lsd_common_db",
+        "rule": "abs_delta_max",
+        "value": 1e-05,
+        "worst": 0.0001,
+        "min_coverage": 0.1,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.hd.clean_lsd_coverage",
+        "rule": "min",
+        "value": 1.0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.hd.clean_lsd_coverage",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.sd.own_clean_lsd_db",
+        "rule": "abs_delta_max",
+        "value": 1e-05,
+        "worst": 0.0001,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.sd.lsd_common_db",
+        "rule": "abs_delta_max",
+        "value": 1e-05,
+        "worst": 0.0001,
+        "min_coverage": 0.1,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.sd.clean_lsd_coverage",
+        "rule": "min",
+        "value": 1.0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.sd.clean_lsd_coverage",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      }
+    ]
+  },
+  "prediction-edge-final": {
+    "description": "The upper edge of the spectral amplitude prediction (docs/dvsi-parity.md, \"The prediction's upper edge\"). A frame's log2 amplitudes are predicted from the previous frame's at the positions (L(-1) / L) l, and above the previous frame's harmonic count the previous top amplitude stands (TIA-102.BABA eqs 57 and 79; TIA-102.BABA-1 eqs 15 and 45). Where the count did not rise, the three parameter decoders and the encoders' prediction steps took the top harmonic's upper tap from the slot above the previous count as the state held it (an older frame's amplitude, or the initial value): with a weight of 0 where the position is exact and of up to 3.8e-6 where it rounds up. They read the previous top amplitude there now. The decodes of all three modes therefore move by rounding-sized amounts wherever a position rounds up, and after it through the prediction's memory. On scratch builds of the same rule (a compile-time switch, outside the repository), measured before these sets were declared: the decoded log2 amplitudes moved by at most 3.0e-5, the 16-bit decodes of most speech vectors changed in some samples, the log-spectral distances moved by at most 3.2e-6 dB on a vector (P25's dam_e2_sd, against its own clean decode) and 9.0e-7 dB on a mean, and the waveform correlation with DVSI's decode (vs_dvsi.waveform_corr_unshifted, the one gated) by less than 4e-9, no tone measure and no mute decision changed, and no encoder row changed. These sets hold the change to that: each measure within a bound of eleven times or more what the scratch builds showed on a mean and thirty times or more on a vector, the changed vectors by count (speech) and by name (tones and channel) as the scratch builds changed them, every encoder row the baseline's. The baseline is the imbe-gain-step sets' candidate (origin/main 98eaa18 with the IMBE gain step of b6 at 23 harmonics corrected); the candidate is the branch's head. How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), Debug builds of the baseline's tools and the candidate's, the candidate's decoder decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges. Final (irstia and mark), declared with the others, nothing of it read before, and scored once, on a run of its own, after the change has been reviewed: the measures of the development set in all three modes; how many of the six decodes change in their 16-bit samples is not predicted; no encoder row changes, every encoding hashed. Added after the review of the branch, no limit changed: the rail counts are required on every vector. Added after the second review, no limit changed: both runs' hashes of every speech decode are required (speech.pcm_unhashed_vectors 0), since the count of changed decodes takes a missing hash for a change.",
+    "partition": "final",
+    "checks": [
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "vs_dvsi.waveform_corr_unshifted",
+        "rule": "abs_delta_max",
+        "value": 1e-07,
+        "worst": 1e-06,
+        "every_vector": true
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "vs_dvsi.env_corr",
+        "rule": "abs_delta_max",
+        "value": 1e-07,
+        "worst": 1e-06,
+        "every_vector": true
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "vs_dvsi.lsd_db",
+        "rule": "abs_delta_max",
+        "value": 1e-05,
+        "worst": 0.0001,
+        "every_vector": true
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "ours.lsd_db",
+        "rule": "abs_delta_max",
+        "value": 1e-05,
+        "worst": 0.0001,
+        "every_vector": true
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "vs_dvsi.level_offset_db",
+        "rule": "abs_delta_max",
+        "value": 1e-05,
+        "worst": 0.0001,
+        "every_vector": true
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "ours.pcm_rail_samples",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "every_vector": true
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      }
+    ]
+  },
+  "ambe-c0-tie-development": {
+    "description": "A soft-decision D-STAR or rate-33 frame whose decoded C0 word fits its received cells no better than its neighbour through the top data bit plays as a lost frame (issue #261; docs/dvsi-parity.md, \"December 2026: a C0 word level with its neighbour\"): of the eight C0 cells in which the two words differ (0, 2, 4, 5, 6, 10, 11 and 23), the decode changed at least one, the changed ones' reliabilities sum to what the kept ones' sum to, and the kept ones hold no more cells of reliability 0 than the changed ones; the frame then carries MBE_PROCESS_FLAG_SOFT_REJECTED, its bits and counts as decoded. Only a soft frame the decode changed can meet the rule, so no speech, tone or encoder output of the three modes changes, no hard-decision decode, and no P25 decode at all. On DVSI's soft-decision channel vectors of D-STAR and rate 33 no frame is expected to meet it either, so every channel decode and every mute decision stays as it is: a scratch build of the same rule (outside the repository), compared with main before these sets were declared, gave the same samples, flags and bits on the eight. What the rule is for does not show on these vectors: its listening-quality limits, on simulated radio links, are checked by tools/quality/link_gates.py. The baseline is main at cfb8d64. This set: the development partition's speech decodes and encoder rows, every one unchanged and hashed in both runs.",
+    "partition": "development",
+    "checks": [
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      }
+    ]
+  },
+  "ambe-c0-tie-validation": {
+    "description": "A soft-decision D-STAR or rate-33 frame whose decoded C0 word fits its received cells no better than its neighbour through the top data bit plays as a lost frame (issue #261; docs/dvsi-parity.md, \"December 2026: a C0 word level with its neighbour\"): of the eight C0 cells in which the two words differ (0, 2, 4, 5, 6, 10, 11 and 23), the decode changed at least one, the changed ones' reliabilities sum to what the kept ones' sum to, and the kept ones hold no more cells of reliability 0 than the changed ones; the frame then carries MBE_PROCESS_FLAG_SOFT_REJECTED, its bits and counts as decoded. Only a soft frame the decode changed can meet the rule, so no speech, tone or encoder output of the three modes changes, no hard-decision decode, and no P25 decode at all. On DVSI's soft-decision channel vectors of D-STAR and rate 33 no frame is expected to meet it either, so every channel decode and every mute decision stays as it is: a scratch build of the same rule (outside the repository), compared with main before these sets were declared, gave the same samples, flags and bits on the eight. What the rule is for does not show on these vectors: its listening-quality limits, on simulated radio links, are checked by tools/quality/link_gates.py. The baseline is main at cfb8d64. This set: the validation partition's speech decodes and encoder rows, every one unchanged and hashed in both runs.",
+    "partition": "validation",
+    "checks": [
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      }
+    ]
+  },
+  "ambe-c0-tie-tones": {
+    "description": "A soft-decision D-STAR or rate-33 frame whose decoded C0 word fits its received cells no better than its neighbour through the top data bit plays as a lost frame (issue #261; docs/dvsi-parity.md, \"December 2026: a C0 word level with its neighbour\"): of the eight C0 cells in which the two words differ (0, 2, 4, 5, 6, 10, 11 and 23), the decode changed at least one, the changed ones' reliabilities sum to what the kept ones' sum to, and the kept ones hold no more cells of reliability 0 than the changed ones; the frame then carries MBE_PROCESS_FLAG_SOFT_REJECTED, its bits and counts as decoded. Only a soft frame the decode changed can meet the rule, so no speech, tone or encoder output of the three modes changes, no hard-decision decode, and no P25 decode at all. On DVSI's soft-decision channel vectors of D-STAR and rate 33 no frame is expected to meet it either, so every channel decode and every mute decision stays as it is: a scratch build of the same rule (outside the repository), compared with main before these sets were declared, gave the same samples, flags and bits on the eight. What the rule is for does not show on these vectors: its listening-quality limits, on simulated radio links, are checked by tools/quality/link_gates.py. The baseline is main at cfb8d64. This set: the tone vectors' decodes, none changed, each hashed in both runs, and the tone detector's agreement the same on every vector.",
+    "partition": "tones",
+    "checks": [
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "tone.pcm_changed_vectors",
+        "rule": "changed_names",
+        "value": []
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "tone.detector_agreement",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "every_vector": true
+      }
+    ]
+  },
+  "ambe-c0-tie-channel": {
+    "description": "A soft-decision D-STAR or rate-33 frame whose decoded C0 word fits its received cells no better than its neighbour through the top data bit plays as a lost frame (issue #261; docs/dvsi-parity.md, \"December 2026: a C0 word level with its neighbour\"): of the eight C0 cells in which the two words differ (0, 2, 4, 5, 6, 10, 11 and 23), the decode changed at least one, the changed ones' reliabilities sum to what the kept ones' sum to, and the kept ones hold no more cells of reliability 0 than the changed ones; the frame then carries MBE_PROCESS_FLAG_SOFT_REJECTED, its bits and counts as decoded. Only a soft frame the decode changed can meet the rule, so no speech, tone or encoder output of the three modes changes, no hard-decision decode, and no P25 decode at all. On DVSI's soft-decision channel vectors of D-STAR and rate 33 no frame is expected to meet it either, so every channel decode and every mute decision stays as it is: a scratch build of the same rule (outside the repository), compared with main before these sets were declared, gave the same samples, flags and bits on the eight. What the rule is for does not show on these vectors: its listening-quality limits, on simulated radio links, are checked by tools/quality/link_gates.py. The baseline is main at cfb8d64. This set: the channel-error vectors' decodes and mute decisions, none changed, and the common-frame distance from DVSI's decode, the agreement on muted frames and the shares of muted and repeated frames the same on each of the eight vectors of every mode.",
+    "partition": "channel",
+    "checks": [
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.pcm_changed_vectors",
+        "rule": "changed_names",
+        "value": []
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.mute_changed_vectors",
+        "rule": "changed_names",
+        "value": []
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.hd.lsd_common_db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.hd.mute_agreement",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.hd.mute_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.hd.repeat_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_hd",
+          "dam_e1_hd",
+          "dam_e2_hd",
+          "dam_e5_hd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.sd.lsd_common_db",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.sd.mute_agreement",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.sd.mute_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.sd.repeat_rate",
+        "rule": "abs_delta_max",
+        "value": 0.0,
+        "worst": 0.0,
+        "require_vectors": [
+          "dam_e10_sd",
+          "dam_e1_sd",
+          "dam_e2_sd",
+          "dam_e5_sd"
+        ]
+      }
+    ]
+  },
+  "ambe-c0-tie-final": {
+    "description": "A soft-decision D-STAR or rate-33 frame whose decoded C0 word fits its received cells no better than its neighbour through the top data bit plays as a lost frame (issue #261; docs/dvsi-parity.md, \"December 2026: a C0 word level with its neighbour\"): of the eight C0 cells in which the two words differ (0, 2, 4, 5, 6, 10, 11 and 23), the decode changed at least one, the changed ones' reliabilities sum to what the kept ones' sum to, and the kept ones hold no more cells of reliability 0 than the changed ones; the frame then carries MBE_PROCESS_FLAG_SOFT_REJECTED, its bits and counts as decoded. Only a soft frame the decode changed can meet the rule, so no speech, tone or encoder output of the three modes changes, no hard-decision decode, and no P25 decode at all. On DVSI's soft-decision channel vectors of D-STAR and rate 33 no frame is expected to meet it either, so every channel decode and every mute decision stays as it is: a scratch build of the same rule (outside the repository), compared with main before these sets were declared, gave the same samples, flags and bits on the eight. What the rule is for does not show on these vectors: its listening-quality limits, on simulated radio links, are checked by tools/quality/link_gates.py. The baseline is main at cfb8d64. This set: the held-out partition's speech decodes and encoder rows, every one unchanged and hashed in both runs; scored once, at the end of the change.",
+    "partition": "final",
+    "checks": [
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      }
+    ]
+  },
+  "ambe-cells-without-confidence-development": {
+    "description": "Cells without confidence in the lost-frame verdict of the soft AMBE frame decoders (issue #260; docs/dvsi-parity.md, \"December 2026: cells without confidence in the soft verdict\"). The verdict of a damaged D-STAR or rate-33 soft frame (lost when a cell that carries a confidence changed and 2 A0 + A1 > 33 R^2) left the cells at reliability 0 out of its distances; they are to enter them as cells at an eighth of R, the frame's 12th largest reliability: (7/8 R)^2 where the decode kept the cell's hard decision and (9/8 R)^2 where it changed it. Only a soft frame that holds a cell at reliability 0 in C0 or C1, with 12 or more cells above 0 in each word and one of those changed by the decode, can be judged differently; the rule for fewer than 12 such cells, the search and every decoded bit stay as they are. None of DVSI's vectors holds a cell at 0: the scoreboard reads DVSI's four-bit soft decisions as reliabilities of 16 to 240 (mbe_quality_eval --soft), hard decisions go through the hard decoders, and P25's decoders have no such verdict. So nothing a decoder or an encoder produces from DVSI's bits or inputs may change. What the sets hold to that: the hash of every decode of DVSI's bits in D-STAR, P25 and rate 33; the hash of the encoder's rows for the speech vectors (the tone encodings record no row hash, so the tone set holds the tone decodes alone); and, in the channel set, every frame's mute decision. None of those may differ and none may be missing. Measured before these sets were declared: scratch builds of the rule (outside the repository) decoded the soft-decision channel vectors of D-STAR and rate 33 (dam_e1_sd, dam_e2_sd, dam_e5_sd and dam_e10_sd of each) to the baseline's samples and frame records; no scoreboard run of the change was made, and nothing of the held-out partition (irstia and mark) was read. The listening-quality limits of the change, on simulated radio links whose frames hold cells at 0, are checked by tools/quality/link_gates.py, not by these sets. The baseline is main as the change stands on it: cfb8d64 when the sets were declared and first scored, the final set's one scoring among them, and 0279393 once the tie through C0's top data bit (the ambe-c0-tie sets) had been merged under the change, against which the development, validation, tones and channel sets were scored again; the candidate is the branch's head. How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), one build of the tools decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges; here nothing may change anywhere, so a counter of 0 over the run is what each set asks. The encoder-row counters have a value only in a run that holds speech vectors, so they are declared in the development, validation and final sets and not in the tones or channel sets. Development: every speech decode and every speech vector's encoder rows of the three modes the baseline's, none unhashed (the counters over the run).",
+    "partition": "development",
+    "checks": [
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      }
+    ]
+  },
+  "ambe-cells-without-confidence-validation": {
+    "description": "Cells without confidence in the lost-frame verdict of the soft AMBE frame decoders (issue #260; docs/dvsi-parity.md, \"December 2026: cells without confidence in the soft verdict\"). The verdict of a damaged D-STAR or rate-33 soft frame (lost when a cell that carries a confidence changed and 2 A0 + A1 > 33 R^2) left the cells at reliability 0 out of its distances; they are to enter them as cells at an eighth of R, the frame's 12th largest reliability: (7/8 R)^2 where the decode kept the cell's hard decision and (9/8 R)^2 where it changed it. Only a soft frame that holds a cell at reliability 0 in C0 or C1, with 12 or more cells above 0 in each word and one of those changed by the decode, can be judged differently; the rule for fewer than 12 such cells, the search and every decoded bit stay as they are. None of DVSI's vectors holds a cell at 0: the scoreboard reads DVSI's four-bit soft decisions as reliabilities of 16 to 240 (mbe_quality_eval --soft), hard decisions go through the hard decoders, and P25's decoders have no such verdict. So nothing a decoder or an encoder produces from DVSI's bits or inputs may change. What the sets hold to that: the hash of every decode of DVSI's bits in D-STAR, P25 and rate 33; the hash of the encoder's rows for the speech vectors (the tone encodings record no row hash, so the tone set holds the tone decodes alone); and, in the channel set, every frame's mute decision. None of those may differ and none may be missing. Measured before these sets were declared: scratch builds of the rule (outside the repository) decoded the soft-decision channel vectors of D-STAR and rate 33 (dam_e1_sd, dam_e2_sd, dam_e5_sd and dam_e10_sd of each) to the baseline's samples and frame records; no scoreboard run of the change was made, and nothing of the held-out partition (irstia and mark) was read. The listening-quality limits of the change, on simulated radio links whose frames hold cells at 0, are checked by tools/quality/link_gates.py, not by these sets. The baseline is main as the change stands on it: cfb8d64 when the sets were declared and first scored, the final set's one scoring among them, and 0279393 once the tie through C0's top data bit (the ambe-c0-tie sets) had been merged under the change, against which the development, validation, tones and channel sets were scored again; the candidate is the branch's head. How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), one build of the tools decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges; here nothing may change anywhere, so a counter of 0 over the run is what each set asks. The encoder-row counters have a value only in a run that holds speech vectors, so they are declared in the development, validation and final sets and not in the tones or channel sets. Validation: every speech decode and every speech vector's encoder rows of the three modes the baseline's, none unhashed (the counters over the run).",
+    "partition": "validation",
+    "checks": [
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      }
+    ]
+  },
+  "ambe-cells-without-confidence-tones": {
+    "description": "Cells without confidence in the lost-frame verdict of the soft AMBE frame decoders (issue #260; docs/dvsi-parity.md, \"December 2026: cells without confidence in the soft verdict\"). The verdict of a damaged D-STAR or rate-33 soft frame (lost when a cell that carries a confidence changed and 2 A0 + A1 > 33 R^2) left the cells at reliability 0 out of its distances; they are to enter them as cells at an eighth of R, the frame's 12th largest reliability: (7/8 R)^2 where the decode kept the cell's hard decision and (9/8 R)^2 where it changed it. Only a soft frame that holds a cell at reliability 0 in C0 or C1, with 12 or more cells above 0 in each word and one of those changed by the decode, can be judged differently; the rule for fewer than 12 such cells, the search and every decoded bit stay as they are. None of DVSI's vectors holds a cell at 0: the scoreboard reads DVSI's four-bit soft decisions as reliabilities of 16 to 240 (mbe_quality_eval --soft), hard decisions go through the hard decoders, and P25's decoders have no such verdict. So nothing a decoder or an encoder produces from DVSI's bits or inputs may change. What the sets hold to that: the hash of every decode of DVSI's bits in D-STAR, P25 and rate 33; the hash of the encoder's rows for the speech vectors (the tone encodings record no row hash, so the tone set holds the tone decodes alone); and, in the channel set, every frame's mute decision. None of those may differ and none may be missing. Measured before these sets were declared: scratch builds of the rule (outside the repository) decoded the soft-decision channel vectors of D-STAR and rate 33 (dam_e1_sd, dam_e2_sd, dam_e5_sd and dam_e10_sd of each) to the baseline's samples and frame records; no scoreboard run of the change was made, and nothing of the held-out partition (irstia and mark) was read. The listening-quality limits of the change, on simulated radio links whose frames hold cells at 0, are checked by tools/quality/link_gates.py, not by these sets. The baseline is main as the change stands on it: cfb8d64 when the sets were declared and first scored, the final set's one scoring among them, and 0279393 once the tie through C0's top data bit (the ambe-c0-tie sets) had been merged under the change, against which the development, validation, tones and channel sets were scored again; the candidate is the branch's head. How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), one build of the tools decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges; here nothing may change anywhere, so a counter of 0 over the run is what each set asks. The encoder-row counters have a value only in a run that holds speech vectors, so they are declared in the development, validation and final sets and not in the tones or channel sets. Tones: no tone decode of the three modes changed, by name, and none without a hash in either run.",
+    "partition": "tones",
+    "checks": [
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "tone.pcm_changed_vectors",
+        "rule": "changed_names",
+        "value": []
+      }
+    ]
+  },
+  "ambe-cells-without-confidence-channel": {
+    "description": "Cells without confidence in the lost-frame verdict of the soft AMBE frame decoders (issue #260; docs/dvsi-parity.md, \"December 2026: cells without confidence in the soft verdict\"). The verdict of a damaged D-STAR or rate-33 soft frame (lost when a cell that carries a confidence changed and 2 A0 + A1 > 33 R^2) left the cells at reliability 0 out of its distances; they are to enter them as cells at an eighth of R, the frame's 12th largest reliability: (7/8 R)^2 where the decode kept the cell's hard decision and (9/8 R)^2 where it changed it. Only a soft frame that holds a cell at reliability 0 in C0 or C1, with 12 or more cells above 0 in each word and one of those changed by the decode, can be judged differently; the rule for fewer than 12 such cells, the search and every decoded bit stay as they are. None of DVSI's vectors holds a cell at 0: the scoreboard reads DVSI's four-bit soft decisions as reliabilities of 16 to 240 (mbe_quality_eval --soft), hard decisions go through the hard decoders, and P25's decoders have no such verdict. So nothing a decoder or an encoder produces from DVSI's bits or inputs may change. What the sets hold to that: the hash of every decode of DVSI's bits in D-STAR, P25 and rate 33; the hash of the encoder's rows for the speech vectors (the tone encodings record no row hash, so the tone set holds the tone decodes alone); and, in the channel set, every frame's mute decision. None of those may differ and none may be missing. Measured before these sets were declared: scratch builds of the rule (outside the repository) decoded the soft-decision channel vectors of D-STAR and rate 33 (dam_e1_sd, dam_e2_sd, dam_e5_sd and dam_e10_sd of each) to the baseline's samples and frame records; no scoreboard run of the change was made, and nothing of the held-out partition (irstia and mark) was read. The listening-quality limits of the change, on simulated radio links whose frames hold cells at 0, are checked by tools/quality/link_gates.py, not by these sets. The baseline is main as the change stands on it: cfb8d64 when the sets were declared and first scored, the final set's one scoring among them, and 0279393 once the tie through C0's top data bit (the ambe-c0-tie sets) had been merged under the change, against which the development, validation, tones and channel sets were scored again; the candidate is the branch's head. How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), one build of the tools decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges; here nothing may change anywhere, so a counter of 0 over the run is what each set asks. The encoder-row counters have a value only in a run that holds speech vectors, so they are declared in the development, validation and final sets and not in the tones or channel sets. Channel errors (hard and soft decisions): no decode of the three modes and no frame's mute decision changed, by name, the soft-decision vectors of D-STAR and rate 33 among them, and none without a hash or without decisions in either run.",
+    "partition": "channel",
+    "checks": [
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.pcm_changed_vectors",
+        "rule": "changed_names",
+        "value": []
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "channel.mute_changed_vectors",
+        "rule": "changed_names",
+        "value": []
+      }
+    ]
+  },
+  "ambe-cells-without-confidence-final": {
+    "description": "Cells without confidence in the lost-frame verdict of the soft AMBE frame decoders (issue #260; docs/dvsi-parity.md, \"December 2026: cells without confidence in the soft verdict\"). The verdict of a damaged D-STAR or rate-33 soft frame (lost when a cell that carries a confidence changed and 2 A0 + A1 > 33 R^2) left the cells at reliability 0 out of its distances; they are to enter them as cells at an eighth of R, the frame's 12th largest reliability: (7/8 R)^2 where the decode kept the cell's hard decision and (9/8 R)^2 where it changed it. Only a soft frame that holds a cell at reliability 0 in C0 or C1, with 12 or more cells above 0 in each word and one of those changed by the decode, can be judged differently; the rule for fewer than 12 such cells, the search and every decoded bit stay as they are. None of DVSI's vectors holds a cell at 0: the scoreboard reads DVSI's four-bit soft decisions as reliabilities of 16 to 240 (mbe_quality_eval --soft), hard decisions go through the hard decoders, and P25's decoders have no such verdict. So nothing a decoder or an encoder produces from DVSI's bits or inputs may change. What the sets hold to that: the hash of every decode of DVSI's bits in D-STAR, P25 and rate 33; the hash of the encoder's rows for the speech vectors (the tone encodings record no row hash, so the tone set holds the tone decodes alone); and, in the channel set, every frame's mute decision. None of those may differ and none may be missing. Measured before these sets were declared: scratch builds of the rule (outside the repository) decoded the soft-decision channel vectors of D-STAR and rate 33 (dam_e1_sd, dam_e2_sd, dam_e5_sd and dam_e10_sd of each) to the baseline's samples and frame records; no scoreboard run of the change was made, and nothing of the held-out partition (irstia and mark) was read. The listening-quality limits of the change, on simulated radio links whose frames hold cells at 0, are checked by tools/quality/link_gates.py, not by these sets. The baseline is main as the change stands on it: cfb8d64 when the sets were declared and first scored, the final set's one scoring among them, and 0279393 once the tie through C0's top data bit (the ambe-c0-tie sets) had been merged under the change, against which the development, validation, tones and channel sets were scored again; the candidate is the branch's head. How the sets are scored: the development, validation, tones and channel sets in one combined run of those four partitions (both runs aligning freely first, then at their joint lags), one build of the tools decoding both runs' encodings; the final set on a run of its own, once, after the change has been reviewed. The counters count the whole run, whichever partition a set judges; here nothing may change anywhere, so a counter of 0 over the run is what each set asks. The encoder-row counters have a value only in a run that holds speech vectors, so they are declared in the development, validation and final sets and not in the tones or channel sets. Final (irstia and mark), declared with the others, nothing of it read before, and scored once, on a run of its own, after the change has been reviewed: a prediction of no change, which asks no gain and can show none: every speech decode and every speech vector's encoder rows of the three modes the baseline's, none unhashed.",
+    "partition": "final",
+    "checks": [
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "speech.pcm_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_changed_vectors",
+        "rule": "max",
+        "value": 0
+      },
+      {
+        "mode": [
+          "dstar",
+          "p25",
+          "r33"
+        ],
+        "metric": "encoder.rows_unhashed_vectors",
+        "rule": "max",
+        "value": 0
+      }
+    ]
   }
 }
